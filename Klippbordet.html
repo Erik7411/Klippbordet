@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Martian+Mono:wght@400;600&display=swap">
 <style>
-/* Layout: redigeringsbord. Bild och tidkod till vänster, klipp, klipplista och frågor i en kolumn till höger. */
+/* Layout: redigeringsbord. Bild, tidslinje och bin till vänster; klipp, delar och inställningar i en kolumn till höger. */
 :root{
   --bg:#121516; --panel:#1a1e20; --raise:#232829; --line:#2f3537;
   --fg:#f3f6f6; --muted:#b3bec0; --accent:#3fb3c2; --accent-ink:#06282d;
@@ -40,7 +40,7 @@ header.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
 @media (max-width:1050px){.main{grid-template-columns:minmax(0,1fr)}}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;gap:12px;min-width:0}
 /* Hjälptexter och etiketter i medelvikt, så att de inte blir för tunna och grå. */
-.note,.field label,.chip,.tcsub,.keys,.label-row,details summary{font-weight:500}
+.note,.field label,.tcsub,.keys,.label-row,details summary{font-weight:500}
 ::placeholder{color:var(--muted);opacity:.8}
 /* Högerspalten får en egen ton i accentfärgen; allt inuti ärver den via tokens. */
 aside.side{--panel:var(--side);--raise:var(--side-raise);--line:var(--side-line)}
@@ -79,18 +79,6 @@ textarea{resize:vertical;min-height:54px}
 .err{font-size:12.5px;color:var(--out);margin:0}
 .progress{height:6px;background:var(--raise);border-radius:3px;overflow:hidden}
 .progress>i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
-.result{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
-.result video{width:100%;border-radius:5px;background:#000}
-.clips{display:grid;gap:6px;margin:0;padding:0;list-style:none}
-.clip{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;background:var(--raise);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
-.clip b{font:600 12.5px var(--f-tc);overflow-wrap:anywhere}
-.clip span{grid-column:1;font:11px var(--f-tc);color:var(--muted)}
-.clip .acts{grid-row:1/3;grid-column:2;display:flex;gap:4px}
-.clip .acts button{min-height:30px;padding:4px 8px;font-size:12px}
-.q{display:grid;gap:8px;background:var(--raise);border:1px solid var(--line);border-radius:6px;padding:10px}
-.q .alts{display:grid;grid-template-columns:auto 1fr;gap:6px 8px;align-items:center}
-.q .alts b{font:600 12px var(--f-tc);color:var(--muted)}
-pre.json{margin:0;font:11.5px/1.45 var(--f-tc);background:var(--raise);border:1px solid var(--line);border-radius:6px;padding:10px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px}
 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .sep{height:1px;background:var(--line)}
 details summary{cursor:pointer;color:var(--muted);font-size:12.5px}
@@ -121,43 +109,30 @@ details summary{cursor:pointer;color:var(--muted);font-size:12.5px}
 .card .acts{display:flex;gap:4px;padding:4px 8px 8px}
 .card .acts button{min-height:28px;padding:3px 7px;font-size:11.5px;white-space:nowrap}
 .card .acts [data-a="del"]{margin-left:auto}
-.sug{display:grid;gap:8px;background:var(--raise);border:1px solid var(--line);border-radius:6px;padding:10px;min-width:0}
-.sug .typ{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
-.sug .fr{font-weight:600;margin:0}
-.sug ol{margin:0;padding-left:20px;display:grid;gap:2px}
-.sug li.ok{color:var(--in);font-weight:600}
-.sug .tcs{font:11.5px var(--f-tc);color:var(--muted);display:grid;gap:2px}
-.sug .acts{display:flex;flex-wrap:wrap;gap:6px}
-.sug .acts button{min-height:30px;padding:4px 8px;font-size:12px}
-.sug.added{border-color:var(--in)}
-.sug .imgs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.sug .imgs figure{margin:0;position:relative;border:2px solid transparent;border-radius:5px;overflow:hidden;background:#000}
-.sug .imgs figure.ok{border-color:var(--in)}
-.sug .imgs img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
-.sug .imgs figcaption{position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#0D6F7E;color:#fff;font:700 12px/22px var(--f-ui);text-align:center}
-.qhead{display:flex;gap:8px;align-items:baseline;justify-content:space-between}
-.qhead strong{font-size:13px;min-width:0;overflow-wrap:anywhere}
-.chips{display:flex;flex-wrap:wrap;gap:4px}
-.chip{font:11px var(--f-tc);padding:2px 6px;border-radius:4px;border:1px solid var(--line);color:var(--muted);overflow-wrap:anywhere}
-.chip.ok{color:var(--in);border-color:var(--in)}
-.chip.miss{color:var(--warn);border-color:var(--warn)}
-.q details{display:grid;gap:8px}
-.q details[open]>summary{margin-bottom:8px}
-.q .edit{display:grid;gap:8px}
-.trlist{display:flex;flex-direction:column;gap:1px;max-height:340px;overflow-y:auto;background:var(--raise);border:1px solid var(--line);border-radius:6px;padding:4px}
-.trl{flex:none;width:100%;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:baseline;text-align:left;background:none;border:0;border-radius:4px;padding:4px 6px;min-height:0;font:13px/1.4 var(--f-ui);color:var(--fg);cursor:pointer}
-.trl:hover,.trl:focus-visible{background:color-mix(in srgb,var(--accent) 14%,transparent)}
-.trl span{font:11.5px var(--f-tc);color:var(--muted);font-variant-numeric:tabular-nums}
-.trl b{font-weight:400;overflow-wrap:anywhere}
+pre.json{margin:0;font:11.5px/1.45 var(--f-tc);background:var(--raise);border:1px solid var(--line);border-radius:6px;padding:10px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px}
+button.cut{color:var(--warn)}
+.statusbar{display:grid;gap:6px}
+.statusbar #status:empty{display:none}
+.card .st{font:600 10.5px var(--f-ui);text-transform:uppercase;letter-spacing:.06em}
+.card .st.ok{color:var(--in)} .card .st.miss{color:var(--warn)}
+.segs{display:grid;gap:4px;max-height:360px;overflow-y:auto}
+.seg{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:center;background:var(--raise);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+.seg.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.seg input[type=checkbox]{width:auto;margin:0 4px}
+.seg .segmain{display:grid;grid-template-columns:auto 1fr;gap:0 10px;text-align:left;background:none;border:0;padding:3px 2px;min-height:0;font:inherit;color:var(--fg)}
+.seg .segmain b{font:600 12.5px var(--f-ui);grid-row:1/3;align-self:center;white-space:nowrap}
+.seg .segmain span{font:11px var(--f-tc);color:var(--muted);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.seg .x{min-height:28px;padding:3px 8px;font-size:12px}
+.tlbar .row button{min-height:30px;padding:4px 9px;font-size:12px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="brand">Klippbordet<small>Klipp till Quiz i Play</small></div>
-    <label class="btn" for="file" style="display:inline-flex;align-items:center">Öppna avsnitt…</label>
-    <input id="file" type="file" accept="video/*,.mp4,.mov,.m4v" hidden>
+    <div class="brand">Klippbordet<small>Klipp och dela video</small></div>
+    <label class="btn" for="file" style="display:inline-flex;align-items:center">Öppna fil…</label>
+    <input id="file" type="file" accept="video/*,.mp4,.mov,.m4v,.mkv,.webm" hidden>
     <div class="filename" id="fname">Ingen fil öppnad</div>
   </header>
 
@@ -168,7 +143,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:12.5px}
           <div class="monhead"><span class="monlabel">Källa</span><span class="tc" id="tc">--:--:--:--</span></div>
           <div class="screen" id="screen">
             <video id="vid" playsinline preload="auto"></video>
-            <div class="drop" id="drop"><div><strong>Dra in en avsnittsfil hit</strong><p>eller välj ”Öppna avsnitt”. Filen stannar på datorn och laddas inte upp någonstans.</p></div></div>
+            <div class="drop" id="drop"><div><strong>Dra in en videofil hit</strong><p>eller välj ”Öppna fil”. Filen stannar på datorn och laddas inte upp någonstans.</p></div></div>
           </div>
           <div class="tcrow"><span class="tcsub" id="tcrel">från filstart --:--:--</span><span class="tcsub" id="tcframe">bildruta –</span></div>
         </section>
@@ -183,11 +158,19 @@ details summary{cursor:pointer;color:var(--muted);font-size:12.5px}
         <button id="bSetIn" class="in">Sätt IN<kbd>I</kbd></button>
         <button id="bSetOut" class="out">Sätt UT<kbd>O</kbd></button>
         <button id="bPlayClip">Spela IN→UT<kbd>P</kbd></button>
+        <button id="bCut" class="cut" title="Delar hela filen vid spelhuvudet">Delningspunkt<kbd>S</kbd></button>
+        <button id="bSplitClip" class="cut" title="Välj först ett klipp i bin">Dela valt klipp<kbd>⇧S</kbd></button>
         <button id="bStill">Spara bildruta (PNG)</button>
       </div>
       <div class="row">
         <input id="goto" class="tcin" placeholder="Gå till tidkod, t.ex. 01:17:19:17 eller 05:03:22" style="max-width:360px">
         <button id="bGoto">Gå</button>
+      </div>
+      <div class="statusbar">
+        <div class="progress" id="prog" hidden><i id="progBar"></i></div>
+        <div class="row" style="flex-wrap:nowrap;align-items:flex-start"><p class="note" id="status" role="status" aria-live="polite" style="flex:1"></p><button id="bStop" hidden>Avbryt</button></div>
+        <div class="note" id="convHint" hidden>Konvertera med ffmpeg (tidkoden följer med):
+          <pre class="json" id="convCmd" style="margin-top:6px;user-select:all">ffmpeg -i avsnitt.mxf -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k avsnitt.mp4</pre></div>
       </div>
 
       <section class="panel" aria-labelledby="h-tl">
@@ -198,19 +181,22 @@ details summary{cursor:pointer;color:var(--muted);font-size:12.5px}
           <button id="zFit">Hela</button><button id="zClip">Klippet</button>
         </div>
         <div>
-          <div class="timeline" id="tl" aria-label="Hela avsnittet" style="height:18px"><div class="win" id="tlw" hidden></div><div class="range" id="tlr" hidden></div><div class="head" id="tlh"></div></div>
-          <div class="label-row"><span id="tl0">00:00</span><span>hela avsnittet</span><span id="tl1">--:--</span></div>
+          <div class="timeline" id="tl" aria-label="Hela filen" style="height:18px"><div class="win" id="tlw" hidden></div><div class="range" id="tlr" hidden></div><div class="head" id="tlh"></div></div>
+          <div class="label-row"><span id="tl0">00:00</span><span>hela filen</span><span id="tl1">--:--</span></div>
         </div>
         <div class="tlwrap" id="tlc" style="height:76px" aria-label="Tidslinje med spår"><canvas id="tlBase"></canvas><canvas id="tlOver"></canvas></div>
-        <div class="keys"><span><kbd>Mellanslag</kbd> spela/paus</span><span><kbd>←</kbd><kbd>→</kbd> en ruta</span><span><kbd>Shift</kbd>+pil en sekund</span><span><kbd>I</kbd><kbd>O</kbd> in/ut</span><span><kbd>P</kbd> spela klippet</span><span><kbd>+</kbd><kbd>−</kbd> zooma</span><span><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+hjul zooma, sidledes hjul panorera</span><span>Dra i IN/UT på tidslinjen för att flytta dem</span></div>
+        <div class="keys"><span><kbd>Mellanslag</kbd> spela/paus</span><span><kbd>←</kbd><kbd>→</kbd> en ruta</span><span><kbd>Shift</kbd>+pil en sekund</span><span><kbd>I</kbd><kbd>O</kbd> in/ut</span><span><kbd>P</kbd> spela klippet</span><span><kbd>S</kbd> delningspunkt</span><span><kbd>Shift</kbd>+<kbd>S</kbd> dela valt klipp</span><span><kbd>+</kbd><kbd>−</kbd> zooma</span><span><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+hjul zooma, sidledes hjul panorera</span><span>Dra i IN, UT och delningspunkter på tidslinjen för att flytta dem</span></div>
       </section>
 
       <section class="panel" aria-labelledby="h-bin">
-        <h2 id="h-bin">Bin</h2>
+        <div class="tlbar"><h2 id="h-bin">Bin</h2>
+          <span class="row" id="binTools" hidden><button id="bExportMissing">Exportera alla som saknas</button><button id="bZip">Ladda ner alla (.zip)</button></span></div>
         <div class="bin" id="clips"></div>
-        <p class="note" id="clipsEmpty">Inga klipp ännu. Bin sparas per avsnittsfil i den här webbläsaren.</p>
+        <p class="note" id="clipsEmpty">Inga klipp ännu. Bin sparas per fil i den här webbläsaren.</p>
       </section>
+    </section>
 
+    <aside class="stage side">
       <section class="panel" aria-labelledby="h-klipp">
         <h2 id="h-klipp">Klipp</h2>
         <div class="grid2">
@@ -223,74 +209,18 @@ details summary{cursor:pointer;color:var(--muted);font-size:12.5px}
           <div class="row" style="flex-wrap:nowrap"><input id="outName" class="tcin" placeholder="klipp01.mp4" autocomplete="off" spellcheck="false"><button id="bAutoName" type="button" title="Töm fältet och använd automatiskt namn" style="white-space:nowrap">Auto</button></div>
           <p class="note" id="nameNote">Skriv ett eget namn, eller lämna tomt för automatiskt namn. .mp4 läggs till om det saknas.</p>
         </div>
-        <button id="bExport" class="primary" disabled>Exportera klipp</button>
-        <div class="progress" id="prog" hidden><i id="progBar"></i></div>
-        <p class="note" id="status"></p>
-        <div class="note" id="convHint" hidden>Konvertera med ffmpeg (tidkoden följer med):
-          <pre class="json" id="convCmd" style="margin-top:6px;user-select:all">ffmpeg -i avsnitt.mxf -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k avsnitt.mp4</pre></div>
-      </section>
-    </section>
-
-    <aside class="stage side">
-
-      <section class="panel" aria-labelledby="h-tr" id="trPanel">
-        <h2 id="h-tr">Transkribera tal</h2>
-        <p class="note">Gör om talet i avsnittet till text med tidkoder. Taligenkänningen (KB-Whisper från Kungliga biblioteket) körs här i webbläsaren, så ljudet lämnar inte datorn. Modellen hämtas första gången och sparas sedan i webbläsaren.</p>
-        <div class="grid2">
-          <div class="field"><label for="trModel">Modell</label><select id="trModel">
-            <option value="tiny">Snabb · ca 120 MB</option>
-            <option value="base" selected>Bra · ca 180 MB</option>
-            <option value="small">Bäst · ca 400 MB, långsam</option></select></div>
-          <div class="field"><label for="trRange">Del av avsnittet</label><select id="trRange">
-            <option value="all">Hela avsnittet</option>
-            <option value="io">Mellan IN och UT</option></select></div>
-        </div>
-        <div class="row"><button id="trGo" class="primary">Transkribera</button><button id="trStop" hidden>Avbryt</button></div>
-        <div class="progress" id="trProg" hidden><i id="trBar"></i></div>
-        <p class="note" id="trStatus">Ljudkanaler väljs som under Inställningar. Tidkoderna är ungefärliga, och namn och ovanliga ord kan bli fel.</p>
-        <div id="trOut" hidden style="display:grid;gap:8px">
-          <div class="trlist" id="trList" role="list" aria-label="Transkription, klicka för att gå till tidkoden"></div>
-          <div class="row"><button id="trUse" hidden>Använd som underlag för frågor</button><button id="trCopy">Kopiera</button><button id="trSrt">Ladda ner .srt</button><button id="trClear">Rensa</button></div>
-          <p class="note" id="trMsg"></p>
-        </div>
+        <div class="row"><button id="bExport" class="primary" disabled>Exportera klipp</button><button id="bAddBin" disabled title="Lägg IN–UT i bin utan att exportera, t.ex. för att dela det först">Lägg i bin</button></div>
       </section>
 
-      <section class="panel" aria-labelledby="h-sug" id="sugPanel" hidden>
-        <h2 id="h-sug">Föreslå frågor med Claude</h2>
-        <div class="row"><label class="btn" for="sugFile" style="display:inline-flex;align-items:center">Läs in undertextfil…</label><input id="sugFile" type="file" accept=".txt,.srt,.vtt,.xif,.xml,.stl,text/*" hidden><button id="sugFileDel" hidden>Ta bort filen</button></div>
-        <p class="note" id="sugFileNote">Läs in en fil med undertexter till ett eller flera avsnitt. Den sparas i webbläsaren, så du behöver bara göra det en gång.</p>
-        <div class="field" id="sugEpField" hidden><label for="sugEp">Avsnitt i undertextfilen</label><select id="sugEp"></select></div>
-        <p class="note" id="sugEpNote" hidden></p>
-        <details id="sugPasteBox"><summary>Klistra in text i stället</summary>
-          <textarea id="sugText" rows="6" style="margin-top:6px" aria-label="Underlag att klistra in" placeholder="Repliker eller undertext med tidkoder, t.ex.&#10;01:17:19:17  Jag trodde aldrig att jag skulle …"></textarea>
-          <p class="note" style="margin-top:4px">Inklistrad text används i stället för filen så länge rutan inte är tom.</p></details>
-        <div class="grid2">
-          <div class="field"><label for="sugN">Antal frågor</label><input id="sugN" type="number" min="1" max="20" step="1" value="5" inputmode="numeric"></div>
-          <div class="field"><label for="sugType">Frågetyp</label><select id="sugType">
-            <option value="">Blandat</option><option>Fullfölj repliken</option><option>Vad händer härnäst?</option><option>Vem sa det?</option><option>Vad fick hen höra?</option>
-            <optgroup label="Kräver bildrutor"><option>Vem kommer in i rummet?</option><option>Vilken bild är rätt?</option><option>Vilket ansiktsuttryck?</option><option>Detaljen</option></optgroup></select></div>
+      <section class="panel" aria-labelledby="h-delar">
+        <h2 id="h-delar">Delar</h2>
+        <p class="note" id="segsEmpty">Ställ spelhuvudet där filen ska delas och tryck <kbd style="margin:0">S</kbd> eller Delningspunkt. Filen delas då i delar som kan exporteras på en gång, en fil per del.</p>
+        <div class="segs" id="segs"></div>
+        <div id="segTools" hidden style="display:grid;gap:8px">
+          <div class="row"><button id="bSegAll">Markera alla/inga</button><button id="bSegClear">Ta bort alla punkter</button></div>
+          <div class="row"><button id="bSegExport" class="primary" disabled>Exportera markerade delar</button><button id="bSegBin" disabled>Lägg i bin</button></div>
+          <p class="note">Klicka på en del för att lägga den som IN och UT. Delarna exporteras utan frysruta.</p>
         </div>
-        <div id="sugImgBox" hidden style="display:grid;gap:8px">
-          <label style="display:flex;gap:8px;align-items:center;font-size:13px"><input id="sugImg" type="checkbox" style="width:auto"> Låt Claude se bildrutor ur avsnittet</label>
-          <div class="field" id="sugRangeField" hidden><label for="sugRange">Bildrutor från</label><select id="sugRange"><option value="all">Hela avsnittet</option><option value="io">Bara mellan IN och UT (markera en scen först)</option></select></div>
-          <p class="note" id="sugImgNote" hidden></p>
-        </div>
-        <div class="field"><label for="sugWish">Önskemål (valfritt)</label><input id="sugWish" placeholder="t.ex. bara scener med Anna och Johan, lätta frågor"></div>
-        <div class="row"><button id="sugGo" class="primary">Föreslå frågor</button><button id="sugStop" hidden>Avbryt</button></div>
-        <p class="note" id="sugStatus">Claude läser bara texten. Tidkoderna är ungefärliga, så lyssna och justera IN och UT innan du exporterar.</p>
-        <div id="sugList" style="display:grid;gap:8px"></div>
-      </section>
-
-      <section class="panel" aria-labelledby="h-fragor">
-        <h2 id="h-fragor">Färdiga frågor</h2>
-        <p class="note" id="qSummary">Inga frågor ännu.</p>
-        <div id="qs" style="display:grid;gap:8px"></div>
-        <div class="row"><button id="bAddQ">+ Ny fråga</button><button id="bShuffle" title="Placera rätt svar slumpvis bland A–D">Blanda svarsordning</button></div>
-        <div class="sep"></div>
-        <button id="bZip" class="primary" disabled>Ladda ner frågepaket (.zip)</button>
-        <p class="note" id="zipNote">En mapp med importtexten och alla klipp, klar att ladda upp i Quiz i Play.</p>
-        <div class="row"><button id="bCopy">Kopiera importtext</button><span class="note" id="copyMsg"></span></div>
-        <details><summary>Visa importtext</summary><pre class="json" id="json" style="margin-top:6px">[]</pre></details>
       </section>
 
       <section class="panel" aria-labelledby="h-inst">
@@ -3450,7 +3380,7 @@ const vid = $("vid");
 const S = {
   file:null, fps:25, startTcFrames:90000, totalFrames:0, dur:0,
   inF:null, outF:null, playingClip:false, blobs:new Map(),
-  clips:[], qs:[], ep:null, df:false, urls:{}, noExport:null
+  clips:[], cuts:[], segOff:new Set(), ep:null, df:false, urls:{}, noExport:null
 };
 
 /* ---------- tidkod ---------- */
@@ -3534,12 +3464,12 @@ async function openFile(file){
   } else { $("startTc").value="01:00:00:00"; $("startTc").dataset.src="antagen"; }
   S.startTcFrames=tcToFrames($("startTc").value)??tcToFrames("01:00:00:00");
   $("fpsNote").textContent=`Bildfrekvens: ${S.fps} rutor/s${S.df?" (drop frame)":""} · starttidkod ${$("startTc").value} (${$("startTc").dataset.src==="fil"?"läst ur filen":"antagen, kontrollera"})`;
-  loadStore(); suggestName(); renderAll(); sugLoad(); trLoad(); blobRestore(); $("sugEp").dataset.manual=""; subsRender();
+  loadStore(); suggestName(); renderAll(); blobRestore();
   vid.src=setUrl("vid",file);
 }
 vid.addEventListener("loadedmetadata",()=>{
   S.dur=vid.duration; S.totalFrames=Math.floor(S.dur*S.fps+1e-6);
-  $("tl1").textContent=fmtMin(S.dur); TL.view={start:0,span:S.dur}; seekFrame(0); $("bExport").disabled=true; updateUi(); tlSetup();
+  $("tl1").textContent=fmtMin(S.dur); TL.view={start:0,span:S.dur}; seekFrame(0); $("bExport").disabled=true; updateUi(); renderSegs(); tlSetup();
 });
 vid.addEventListener("error",()=>{ if(!vid.getAttribute("src")) return; if(S.noExport) return showNoExport();
   setStatus("Webbläsaren kan inte spela upp filen. Klippbordet klarar MP4, MOV, MKV och WebM med H.264, VP9 eller AV1.","err"); showConvHint(); });
@@ -3631,7 +3561,7 @@ const TL={view:{start:0,span:1},seq:0,input:null,sink:null,binSink:null,thumbs:n
   peaks:null,peakRate:100,peakEnd:0,ch:0,col:{},w:0,h:0,dpr:1,dirty:false};
 const G=46, RULER=32, VH=54, AH=30, MAXCH=8, FONT_TC='"Martian Mono",ui-monospace,Menlo,Consolas,monospace';
 const tlEl=$("tlc"), cBase=$("tlBase"), cOver=$("tlOver");
-function tlColors(){ const cs=getComputedStyle(document.documentElement); for(const k of ["bg","panel","raise","line","fg","muted","accent","in","out"]) TL.col[k]=cs.getPropertyValue("--"+k).trim(); }
+function tlColors(){ const cs=getComputedStyle(document.documentElement); for(const k of ["bg","panel","raise","line","fg","muted","accent","in","out","warn"]) TL.col[k]=cs.getPropertyValue("--"+k).trim(); }
 tlColors();
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{ tlColors(); tlDirty(); tlDrawOver(); });
 function tlResize(){
@@ -3731,6 +3661,10 @@ function tlDrawOver(){
   ctx.save(); ctx.beginPath(); ctx.rect(G,0,TL.w-G,H); ctx.clip();
   ctx.font="600 9px "+FONT_TC; ctx.textBaseline="middle";
   const flag=(x,txt,col,right)=>{ const w=ctx.measureText(txt).width+8, fx=right?x-w:x; ctx.fillStyle=col; ctx.fillRect(fx,RULER-14,w,13); ctx.fillStyle=C.bg; ctx.fillText(txt,fx+4,RULER-7.5); };
+  // Delningspunkter: streckad linje i början av varje ny del, med delens nummer.
+  S.cuts.forEach((f,i)=>{ const xc=tx(f/S.fps); if(xc<G-40||xc>TL.w+40) return;
+    ctx.fillStyle=C.warn; for(let y=RULER;y<H;y+=6) ctx.fillRect(Math.round(xc)-1,y,2,3);
+    flag(xc,"✂ "+(i+2),C.warn,false); });
   if(S.inF!=null){
     const xi=tx(S.inF/S.fps);
     if(S.outF!=null&&S.outF>=S.inF){ const xo=tx((S.outF+1)/S.fps);
@@ -3802,11 +3736,14 @@ async function tlSetup(){
 }
 let tlDrag=null;
 const tlX=e=>e.clientX-tlEl.getBoundingClientRect().left;
-const nearMark=x=>{ if(S.inF!=null&&Math.abs(tx(S.inF/S.fps)-x)<=6) return "in"; if(S.outF!=null&&Math.abs(tx((S.outF+1)/S.fps)-x)<=6) return "out"; return null; };
+const nearMark=x=>{ if(S.inF!=null&&Math.abs(tx(S.inF/S.fps)-x)<=6) return "in"; if(S.outF!=null&&Math.abs(tx((S.outF+1)/S.fps)-x)<=6) return "out";
+  const i=S.cuts.findIndex(f=>Math.abs(tx(f/S.fps)-x)<=6); return i>=0?{cut:i}:null; };
 function tlMove(x){
   x=Math.max(G,Math.min(TL.w-1,x)); const f=Math.round(xt(x)*S.fps);
   if(tlDrag==="in"){ S.inF=Math.max(0,Math.min(S.outF!=null?S.outF:S.totalFrames-1,f)); seekFrame(S.inF,false); }
   else if(tlDrag==="out"){ S.outF=Math.max(S.inF??0,Math.min(S.totalFrames-1,f-1)); seekFrame(S.outF,false); }
+  else if(tlDrag&&tlDrag.cut!=null){ const i=tlDrag.cut, lo=(S.cuts[i-1]??0)+1, hi=(S.cuts[i+1]??S.totalFrames)-1;
+    S.cuts[i]=Math.max(lo,Math.min(hi,f)); seekFrame(S.cuts[i],false); renderSegs(); }
   else seekFrame(Math.floor(xt(x)*S.fps),false);
 }
 tlEl.addEventListener("pointerdown",e=>{
@@ -3815,7 +3752,7 @@ tlEl.addEventListener("pointerdown",e=>{
   if(!vid.paused) vid.pause(); tlMove(x);
 });
 tlEl.addEventListener("pointermove",e=>{ const x=tlX(e); if(tlDrag) return tlMove(x); tlEl.style.cursor=x>=G&&nearMark(x)?"ew-resize":"pointer"; });
-const tlUp=()=>{ if(tlDrag==="in"||tlDrag==="out") saveStore(); tlDrag=null; };
+const tlUp=()=>{ if(tlDrag&&tlDrag!=="scrub") saveStore(); tlDrag=null; };
 tlEl.addEventListener("pointerup",tlUp); tlEl.addEventListener("pointercancel",tlUp);
 tlEl.addEventListener("wheel",e=>{
   if(!S.dur) return;
@@ -3825,7 +3762,7 @@ tlEl.addEventListener("wheel",e=>{
 $("zIn").onclick=()=>tlZoom(0.5); $("zOut").onclick=()=>tlZoom(2);
 $("zFit").onclick=()=>tlSetView(0,S.dur); $("zClip").onclick=tlFitClip;
 
-/* ---------- vald klipp i bin ----------
+/* ---------- valt klipp i bin ----------
    En skärm: att välja ett klipp lägger dess IN och UT i källan. */
 const REC={clip:null};
 const recLen=c=>c.outF-c.inF+1;
@@ -3855,22 +3792,33 @@ function updateUi(){
     if(n<1){ lenTxt="UT ligger före IN."; $("lenNote").className="err"; }
   }
   $("lenNote").textContent=lenTxt;
-  $("bExport").disabled=!!S.noExport||!(hasR&&S.outF>=S.inF);
+  const okR=hasR&&S.outF>=S.inF;
+  $("bExport").disabled=!!S.noExport||!okR||EXP.busy;
+  $("bAddBin").disabled=!okR;
+  const c=REC.clip, inside=!!c&&curF>c.inF&&curF<=c.outF;
+  $("bSplitClip").disabled=!inside;
+  $("bSplitClip").title=!c?"Välj först ett klipp i bin":inside?`Delar ${c.name} vid ${srcTc(curF)}`:"Spelhuvudet måste stå inne i det valda klippet";
+  $("bCut").disabled=!S.dur;
 }
 function setIn(){ if(!S.dur) return; S.inF=curF; if(S.outF!=null&&S.outF<S.inF) S.outF=null; updateUi(); saveStore(); }
 function setOut(){ if(!S.dur) return; S.outF=curF; if(S.inF!=null&&S.inF>S.outF) S.inF=null; updateUi(); saveStore(); }
 function setStatus(t,cls){ $("status").textContent=t; $("status").className=cls||"note"; }
 
-/* ---------- export ---------- */
-function suggestName(){
-  const pre=$("prefix").value.trim();
-  const ep=S.ep!=null?pad(S.ep):"";
-  const head=(pre||ep)?`${pre}${ep}_`:"";
-  let n=1; const names=new Set(S.clips.map(c=>c.name));
-  try{ SUG.list.forEach(x=>{ if(!x.added){ names.add(x.media); if(x.svar_media) names.add(x.svar_media); } }); }catch(_){}
-  let nm; do{ nm=`${head}klipp${pad(n)}.mp4`; n++; }while(names.has(nm));
-  $("outName").placeholder=nm; checkName();
+/* ---------- filnamn ---------- */
+function nameHead(){ const pre=$("prefix").value.trim(), ep=S.ep!=null?pad(S.ep):""; return (pre||ep)?`${pre}${ep}_`:""; }
+/* Nästa lediga automatiska namn (prefix + avsnitt + klippNN). extra: namn som redan är upptagna men inte ligger i bin än. */
+function autoName(extra){
+  const names=new Set(S.clips.map(c=>c.name)); if(extra) extra.forEach(n=>names.add(n));
+  let n=1, nm; do{ nm=`${nameHead()}klipp${pad(n)}.mp4`; n++; }while(names.has(nm));
+  return nm;
 }
+/* Ett ledigt namn som liknar base (base_2.mp4, base_3.mp4 …), om base redan finns. */
+function freeName(base,taken){
+  const stem=base.replace(/\.mp4$/i,""); let nm=stem+".mp4", i=2;
+  while(taken.has(nm)) nm=`${stem}_${i++}.mp4`;
+  return nm;
+}
+function suggestName(){ $("outName").placeholder=autoName(); checkName(); }
 function cleanName(raw){
   let n=(raw||"").trim().replace(/[\\/:*?"<>|]+/g,"").replace(/\s+/g," ").trim();
   if(!n) n=$("outName").placeholder||"klipp.mp4";
@@ -3879,10 +3827,12 @@ function cleanName(raw){
 }
 function checkName(){
   const raw=$("outName").value, n=cleanName(raw), el=$("nameNote");
-  if(S.clips.some(c=>c.name===n)){ el.textContent=`${n} finns redan i listan och ersätts vid export.`; el.className="warn"; }
+  if(S.clips.some(c=>c.name===n)){ el.textContent=`${n} finns redan i bin och ersätts.`; el.className="warn"; }
   else if(raw.trim() && n!==raw.trim()){ el.textContent=`Sparas som ${n}`; el.className="note"; }
   else { el.textContent=raw.trim()?"Eget namn.":"Automatiskt namn: "+n+". Skriv i fältet för att ange eget."; el.className="note"; }
 }
+
+/* ---------- export ---------- */
 async function pickVideoCodec(w,h){
   for(const c of ["avc","vp9","av1"]) if(await M.canEncodeVideo(c,{width:w,height:h})) return c;
   return null;
@@ -3924,14 +3874,62 @@ function measureAudioDelay(codec,rate,ch){
   })());
   return delayCache.get(k);
 }
-async function exportClip(){
-  if(S.inF==null||S.outF==null||S.outF<S.inF) return;
-  const btn=$("bExport"); btn.disabled=true;
-  $("prog").hidden=false; $("progBar").style.width="0%"; setStatus("Förbereder…");
-  const fps=S.fps, inF=S.inF, outF=S.outF, nFrames=outF-inF+1;
-  const freezeS=Math.max(0,parseFloat($("freeze").value)||0); const freezeN=Math.round(freezeS*fps);
+/* Ger en blob-URL för en plats ("vid", "res") och frigör den förra, så att gamla filer inte ligger kvar i minnet. */
+function setUrl(slot,blob){ if(S.urls[slot]) URL.revokeObjectURL(S.urls[slot]); return S.urls[slot]=URL.createObjectURL(blob); }
+/* Spara en fil. Inne i claude.ai blockeras vanliga nedladdningar, så där används
+   claude.ais egen spara-funktion (du får bekräfta varje fil). Annars en vanlig nedladdning. */
+const DLP=(window.claude&&window.claude.use)?window.claude.use("downloads").catch(()=>null):Promise.resolve(null);
+async function saveBlob(blob,name){
+  const dl=await DLP;
+  if(dl){
+    try{ await dl.save({filename:name,data:blob}); setStatus(`Sparade ${name}.`); }
+    catch(e){ const c=e&&e.code;
+      if(c==="declined") setStatus(`${name} sparades inte.`,"note");
+      else if(c==="rate_limited") setStatus("En spara-ruta är redan öppen. Vänta lite och försök igen.","warn");
+      else setStatus(`Kunde inte spara ${name} (${c||"okänt fel"}).`,"warn"); }
+    return;
+  }
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
+/* Exporterade klipp sparas i webbläsaren (IndexedDB) per avsnittsfil, så att bin
+   finns kvar efter omladdning. Går det inte (privat fönster m.m.) finns de bara tills sidan stängs. */
+let _idb=null;
+function idb(){ if(_idb) return _idb; _idb=new Promise((res,rej)=>{ try{ const r=indexedDB.open("klippbordet",1); r.onupgradeneeded=()=>r.result.createObjectStore("blobs"); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }catch(e){ rej(e); } }).catch(()=>null); return _idb; }
+async function blobPut(name,blob){ const k=key(); const db=await idb(); if(!db||!k) return; try{ db.transaction("blobs","readwrite").objectStore("blobs").put(blob,k+"|"+name); }catch(_){} }
+async function blobDel(name){ const k=key(); const db=await idb(); if(!db||!k) return; try{ db.transaction("blobs","readwrite").objectStore("blobs").delete(k+"|"+name); }catch(_){} }
+/* Enkel zip utan komprimering (videon är redan komprimerad). Filnamn i UTF-8, så å, ä och ö följer med. */
+const CRC_T=(()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; t[n]=c>>>0; } return t; })();
+function crc32(u8){ let c=0xFFFFFFFF; for(let i=0;i<u8.length;i++) c=CRC_T[(c^u8[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
+async function makeZip(entries){ // [{name, data:Blob|string}]
+  const enc=new TextEncoder(), parts=[], central=[]; let off=0;
+  const d=new Date(), dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate(), tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
+  for(const e of entries){
+    const nm=enc.encode(e.name), dir=e.name.endsWith("/");
+    const u8=dir?new Uint8Array(0):(typeof e.data==="string"?enc.encode(e.data):new Uint8Array(await e.data.arrayBuffer()));
+    const crc=dir?0:crc32(u8), sz=u8.length;
+    const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint16(6,0x0800,true); h.setUint16(8,0,true); h.setUint16(10,tm,true); h.setUint16(12,dt,true);
+    h.setUint32(14,crc,true); h.setUint32(18,sz,true); h.setUint32(22,sz,true); h.setUint16(26,nm.length,true); h.setUint16(28,0,true);
+    parts.push(h.buffer,nm,u8);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true); c.setUint16(4,20,true); c.setUint16(6,20,true); c.setUint16(8,0x0800,true); c.setUint16(10,0,true); c.setUint16(12,tm,true); c.setUint16(14,dt,true);
+    c.setUint32(16,crc,true); c.setUint32(20,sz,true); c.setUint32(24,sz,true); c.setUint16(28,nm.length,true); c.setUint32(38,dir?0x10:0,true); c.setUint32(42,off,true);
+    central.push(c.buffer,nm); off+=30+nm.length+sz;
+  }
+  const cdSize=central.reduce((a,b)=>a+(b.byteLength??b.length),0);
+  const end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true); end.setUint16(8,entries.length,true); end.setUint16(10,entries.length,true); end.setUint32(12,cdSize,true); end.setUint32(16,off,true);
+  return new Blob([...parts,...central,end.buffer],{type:"application/zip"});
+}
+/* Kodar ett klipp {inF, outF, freeze} till mp4. onProg(andel 0–1, text). Returnerar {blob, warn}. */
+const EXP={busy:false,abort:false};
+class Aborted extends Error{}
+async function encodeClip(clip,onProg){
+  const fps=S.fps, inF=clip.inF, outF=clip.outF, nFrames=outF-inF+1;
+  const freezeS=Math.max(0,+clip.freeze||0); const freezeN=Math.round(freezeS*fps);
   const t0=inF/fps, t1=(outF+1)/fps;
-  const name=cleanName($("outName").value);
+  const chk=()=>{ if(EXP.abort) throw new Aborted("Avbruten"); };
   let input;
   try{
     input=new M.Input({source:new M.BlobSource(S.file),formats:M.ALL_FORMATS});
@@ -3958,32 +3956,35 @@ async function exportClip(){
     // Video: exakt rutorna inF..outF
     const vSink=new M.VideoSampleSink(vt);
     let written=0, last=null;
-    for await (const s of vSink.samples(t0-0.5/fps, t1)){
-      const idx=Math.round(s.timestamp*fps);
-      if(idx<inF||idx>outF){ s.close(); continue; }
-      const k=idx-inF;
-      s.setTimestamp(k/fps); s.setDuration(1/fps);
-      await vSrc.add(s);
-      if(last) last.close(); last=s.clone(); s.close(); written++;
-      $("progBar").style.width=(80*written/(nFrames+freezeN))+"%";
-      setStatus(`Kodar video… ${written}/${nFrames} rutor`);
-    }
-    if(written!==nFrames) warn.push(`Förväntade ${nFrames} rutor men fick ${written}. Kontrollera klippet.`);
-    for(let i=0;i<freezeN&&last;i++){
-      const c=last.clone(); c.setTimestamp((written+i)/fps); c.setDuration(1/fps); await vSrc.add(c); c.close();
-      $("progBar").style.width=(80*(written+i+1)/(nFrames+freezeN))+"%";
-    }
-    if(last) last.close();
+    try{
+      for await (const s of vSink.samples(t0-0.5/fps, t1)){
+        const idx=Math.round(s.timestamp*fps);
+        if(idx<inF||idx>outF){ s.close(); continue; }
+        if(EXP.abort){ s.close(); chk(); }
+        const k=idx-inF;
+        s.setTimestamp(k/fps); s.setDuration(1/fps);
+        await vSrc.add(s);
+        if(last) last.close(); last=s.clone(); s.close(); written++;
+        onProg(0.8*written/(nFrames+freezeN),`Kodar video… ${written}/${nFrames} rutor`);
+      }
+      if(written!==nFrames) warn.push(`Förväntade ${nFrames} rutor men fick ${written}. Kontrollera klippet.`);
+      for(let i=0;i<freezeN&&last;i++){
+        chk();
+        const c=last.clone(); c.setTimestamp((written+i)/fps); c.setDuration(1/fps); await vSrc.add(c); c.close();
+        onProg(0.8*(written+i+1)/(nFrames+freezeN),"Lägger till frysruta…");
+      }
+    }finally{ if(last) last.close(); }
     vSrc.close();
 
     // Ljud: exakt t0..t1, sedan tystnad under frysrutan
     if(aSrc){
-      setStatus("Kodar ljud…");
+      onProg(0.82,"Kodar ljud…");
       const aSink=new M.AudioSampleSink(at);
       let rate=48000, ch=2, outPos=0, shift=null; // i ljudrutor; shift i sekunder; ch = kanaler i exporten (högst 2)
       const getShift=async()=>shift??=(await measureAudioDelay(aCodec,rate,ch))/rate;
       const map=$("audioMap").value;
       for await (const s of aSink.samples(Math.max(0,t0-0.1), t1)){
+        if(EXP.abort){ s.close(); chk(); }
         rate=s.sampleRate; const srcCh=s.numberOfChannels; ch=Math.min(2,srcCh);
         const sStart=s.timestamp, n=s.numberOfFrames;
         const a=Math.max(0,Math.round((t0-sStart)*rate)), b=Math.min(n,Math.round((t1-sStart)*rate));
@@ -4014,51 +4015,151 @@ async function exportClip(){
       }
       aSrc.close();
     }
-    setStatus("Skriver filen…"); $("progBar").style.width="95%";
+    onProg(0.95,"Skriver filen…");
     await output.finalize();
-    const blob=new Blob([output.target.buffer],{type:"video/mp4"});
-    S.blobs.set(name,blob); $("progBar").style.width="100%";
-    setStatus(warn.length?warn.join(" "):"Klart. Lyssna igenom klippet innan det används.",warn.length?"warn":"note");
-    const clip={name,inF,outF,freeze:freezeS,inTc:srcTc(inF),outTc:srcTc(outF)};
-    S.clips=S.clips.filter(c=>c.name!==name); S.clips.push(clip); saveStore(); renderQs(); $("outName").value=""; suggestName();
-    recShow(clip); blobPut(name,blob);
-    if(!warn.length) setStatus(`Klart: ${name} ligger i bin och följer med i frågepaketet. Lyssna igenom innan det används.`);
-  }catch(e){
-    console.error(e); setStatus("Exporten misslyckades: "+(e&&e.message||e),"err");
+    return {blob:new Blob([output.target.buffer],{type:"video/mp4"}),warn};
   }finally{
-    btn.disabled=false; setTimeout(()=>$("prog").hidden=true,800);
     try{ input&&input.dispose&&input.dispose(); }catch(_){}
   }
 }
-/* Ger en blob-URL för en plats ("vid", "res") och frigör den förra, så att gamla filer inte ligger kvar i minnet. */
-function setUrl(slot,blob){ if(S.urls[slot]) URL.revokeObjectURL(S.urls[slot]); return S.urls[slot]=URL.createObjectURL(blob); }
-/* Spara en fil. Inne i claude.ai blockeras vanliga nedladdningar, så där används
-   claude.ais egen spara-funktion (du får bekräfta varje fil). Annars en vanlig nedladdning. */
-const DLP=(window.claude&&window.claude.use)?window.claude.use("downloads").catch(()=>null):Promise.resolve(null);
-async function saveBlob(blob,name){
-  const dl=await DLP;
-  if(dl){
-    try{ await dl.save({filename:name,data:blob}); setStatus(`Sparade ${name}.`); }
-    catch(e){ const c=e&&e.code;
-      if(c==="declined") setStatus(`${name} sparades inte.`,"note");
-      else if(c==="rate_limited") setStatus("En spara-ruta är redan öppen. Vänta lite och försök igen.","warn");
-      else setStatus(`Kunde inte spara ${name} (${c||"okänt fel"}).`,"warn"); }
-    return;
+
+/* Exporterar klippen i tur och ordning. Klippen ska redan ligga i S.clips. */
+async function runExport(list){
+  if(EXP.busy||!list.length) return;
+  EXP.busy=true; EXP.abort=false; renderClips(); updateUi();
+  $("prog").hidden=false; $("progBar").style.width="0%"; $("bStop").hidden=false; setStatus("Förbereder…");
+  const done=[], warns=[]; let failed=null;
+  try{
+    for(let i=0;i<list.length;i++){
+      const c=list[i], head=list.length>1?`${i+1} av ${list.length} · ${c.name} · `:`${c.name} · `;
+      const r=await encodeClip(c,(frac,txt)=>{ $("progBar").style.width=(100*(i+frac)/list.length)+"%"; setStatus(head+txt); });
+      // Klippet kan ha tagits bort eller delats medan det kodades.
+      if(!S.clips.includes(c)) continue;
+      S.blobs.set(c.name,r.blob); blobPut(c.name,r.blob); done.push(c.name);
+      r.warn.forEach(w=>warns.push(list.length>1?`${c.name}: ${w}`:w));
+      renderClips();
+    }
+  }catch(e){
+    if(e instanceof Aborted) failed="Exporten avbröts.";
+    else { console.error(e); failed="Exporten misslyckades: "+(e&&e.message||e); }
+  }finally{
+    EXP.busy=false; $("bStop").hidden=true; $("progBar").style.width="100%";
+    setTimeout(()=>$("prog").hidden=true,800);
+    saveStore(); renderClips(); renderSegs(); updateUi();
   }
-  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name;
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  const ok=done.length?`Klart: ${done.length===1?done[0]:done.length+" klipp"} i bin.`:"";
+  if(failed) setStatus([failed,ok].filter(Boolean).join(" "),EXP.abort?"warn":"err");
+  else if(warns.length) setStatus([ok,...warns].join(" "),"warn");
+  else setStatus(ok+" Lyssna igenom innan klippen används.");
 }
-/* Exporterade klipp sparas i webbläsaren (IndexedDB) per avsnittsfil, så att bin och frågepaket
-   finns kvar efter omladdning. Går det inte (privat fönster m.m.) finns de bara tills sidan stängs. */
-let _idb=null;
-function idb(){ if(_idb) return _idb; _idb=new Promise((res,rej)=>{ try{ const r=indexedDB.open("klippbordet",1); r.onupgradeneeded=()=>r.result.createObjectStore("blobs"); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }catch(e){ rej(e); } }).catch(()=>null); return _idb; }
-async function blobPut(name,blob){ const k=key(); const db=await idb(); if(!db||!k) return; try{ db.transaction("blobs","readwrite").objectStore("blobs").put(blob,k+"|"+name); }catch(_){} }
-async function blobDel(name){ const k=key(); const db=await idb(); if(!db||!k) return; try{ db.transaction("blobs","readwrite").objectStore("blobs").delete(k+"|"+name); }catch(_){} }
+/* Lägger in ett klipp i bin (ersätter ett med samma namn) och returnerar det. */
+function upsertClip(c){
+  c.inTc=srcTc(c.inF); c.outTc=srcTc(c.outF);
+  const old=S.clips.findIndex(x=>x.name===c.name);
+  if(old>=0){ S.clips[old]=c; S.blobs.delete(c.name); blobDel(c.name); } else S.clips.push(c);
+  return c;
+}
+function clipFromMarks(){
+  if(S.inF==null||S.outF==null||S.outF<S.inF) return null;
+  return upsertClip({name:cleanName($("outName").value),inF:S.inF,outF:S.outF,freeze:Math.max(0,parseFloat($("freeze").value)||0)});
+}
+function exportClip(){
+  if(EXP.busy) return;
+  const c=clipFromMarks(); if(!c) return;
+  $("outName").value=""; suggestName(); recShow(c); saveStore();
+  runExport([c]);
+}
+function addToBin(){
+  const c=clipFromMarks(); if(!c) return;
+  $("outName").value=""; suggestName(); recShow(c); saveStore();
+  setStatus(`${c.name} ligger i bin men är inte exporterat än.`);
+}
+function stopExport(){ if(EXP.busy){ EXP.abort=true; setStatus("Avbryter…","warn"); } }
+
+/* ---------- dela ett klipp i två ---------- */
+function splitClip(){
+  const c=REC.clip, f=curF;
+  if(!c) return setStatus("Välj först ett klipp i bin, ställ spelhuvudet där det ska delas och tryck Dela valt klipp.","warn");
+  if(!(f>c.inF&&f<=c.outF)) return setStatus(`Spelhuvudet måste stå inne i ${c.name} (${srcTc(c.inF+1)}–${srcTc(c.outF)}).`,"warn");
+  if(!vid.paused) vid.pause();
+  const i=S.clips.indexOf(c); if(i<0) return;
+  const taken=new Set(S.clips.filter(x=>x!==c).map(x=>x.name));
+  const stem=c.name.replace(/\.mp4$/i,"");
+  const n1=freeName(stem+"_1",taken); taken.add(n1);
+  const n2=freeName(stem+"_2",taken);
+  // Frysrutan hör till slutet av klippet och följer därför med den andra halvan.
+  const a={name:n1,inF:c.inF,outF:f-1,freeze:0,inTc:srcTc(c.inF),outTc:srcTc(f-1)};
+  const b={name:n2,inF:f,outF:c.outF,freeze:c.freeze||0,inTc:srcTc(f),outTc:srcTc(c.outF)};
+  S.clips.splice(i,1,a,b);
+  if(S.blobs.has(c.name)){ S.blobs.delete(c.name); blobDel(c.name); }
+  REC.clip=b; S.inF=b.inF; S.outF=b.outF; $("freeze").value=b.freeze; $("outName").value=b.name; checkName();
+  saveStore(); renderClips(); updateUi();
+  setStatus(`${c.name} delades vid ${srcTc(f)} i ${n1} och ${n2}. De är inte exporterade än.`);
+}
+
+/* ---------- delningspunkter i hela filen ---------- */
+/* Varje punkt är första rutan i en ny del. Delarna täcker hela filen. */
+function segments(){
+  const b=[0,...S.cuts,S.totalFrames];
+  const out=[]; for(let i=0;i<b.length-1;i++) if(b[i+1]>b[i]) out.push({no:i+1,inF:b[i],outF:b[i+1]-1});
+  return out;
+}
+function addCut(){
+  if(!S.dur) return; const f=curF;
+  if(f<=0||f>=S.totalFrames) return setStatus("En delningspunkt kan inte ligga på filens första ruta.","warn");
+  if(S.cuts.includes(f)) return setStatus(`Det finns redan en delningspunkt vid ${srcTc(f)}.`,"warn");
+  S.cuts.push(f); S.cuts.sort((x,y)=>x-y);
+  saveStore(); renderSegs(); tlDrawOver();
+  setStatus(`Delningspunkt vid ${srcTc(f)}. Filen har nu ${S.cuts.length+1} delar.`);
+}
+function removeCut(f){ S.cuts=S.cuts.filter(x=>x!==f); S.segOff.delete(f); saveStore(); renderSegs(); tlDrawOver(); }
+function clearCuts(){
+  if(!S.cuts.length) return;
+  if(!confirm(`Ta bort alla ${S.cuts.length} delningspunkter?`)) return;
+  S.cuts=[]; S.segOff.clear(); saveStore(); renderSegs(); tlDrawOver();
+}
+function selSegs(){ return segments().filter(g=>!S.segOff.has(g.inF)); }
+function renderSegs(){
+  const box=$("segs"); box.innerHTML="";
+  const list=S.dur?segments():[];
+  const has=S.cuts.length>0;
+  $("segsEmpty").hidden=has;
+  $("segTools").hidden=!has;
+  if(!has){ $("bSegExport").disabled=true; $("bSegExport").textContent="Exportera markerade delar"; return; }
+  list.forEach(g=>{
+    const on=!S.segOff.has(g.inF);
+    const d=document.createElement("div"); d.className="seg"+(S.inF===g.inF&&S.outF===g.outF?" sel":"");
+    d.innerHTML=`<input type="checkbox" aria-label="Exportera del ${g.no}"><button class="segmain" title="Lägg delen som IN och UT"><b>Del ${g.no}</b><span>${srcTc(g.inF)} → ${srcTc(g.outF)}</span><span>${((g.outF-g.inF+1)/S.fps).toFixed(2)} s</span></button>`+
+      (g.inF>0?`<button class="x" title="Ta bort delningspunkten vid ${srcTc(g.inF)} (slår ihop med delen före)" aria-label="Ta bort delningspunkten före del ${g.no}">✕</button>`:'<span></span>');
+    const cb=d.querySelector("input"); cb.checked=on;
+    cb.onchange=()=>{ if(cb.checked) S.segOff.delete(g.inF); else S.segOff.add(g.inF); saveStore(); renderSegs(); };
+    d.querySelector(".segmain").onclick=()=>{ if(!vid.paused) vid.pause(); clearRec(); S.inF=g.inF; S.outF=g.outF; seekFrame(g.inF); saveStore(); renderClips(); renderSegs(); updateUi(); };
+    const x=d.querySelector(".x"); if(x) x.onclick=()=>removeCut(g.inF);
+    box.appendChild(d);
+  });
+  const n=selSegs().length;
+  $("bSegExport").textContent=`Exportera markerade delar (${n})`;
+  $("bSegExport").disabled=!n||EXP.busy||!!S.noExport;
+  $("bSegBin").disabled=!n;
+}
+/* Gör de markerade delarna till klipp i bin. Delar som redan finns i bin (samma IN och UT) återanvänds. */
+function segsToClips(){
+  const out=[], extra=[];
+  for(const g of selSegs()){
+    let c=S.clips.find(x=>x.inF===g.inF&&x.outF===g.outF&&!(x.freeze>0));
+    if(!c){ const nm=autoName(extra); extra.push(nm); c=upsertClip({name:nm,inF:g.inF,outF:g.outF,freeze:0}); }
+    out.push(c);
+  }
+  saveStore(); suggestName(); renderClips(); return out;
+}
+function segsExport(){ if(EXP.busy) return; const list=segsToClips().filter(c=>!S.blobs.has(c.name)); if(!list.length) return setStatus("De markerade delarna är redan exporterade och ligger i bin."); runExport(list); }
+function segsBin(){ const list=segsToClips(); setStatus(`${list.length} ${list.length===1?"del ligger":"delar ligger"} i bin.`); }
+
 async function blobRestore(){
   const k=key(), file=S.file; const db=await idb(); if(!db||!k) return;
-  const names=[...new Set(S.clips.map(c=>c.name).concat(qFiles()))].filter(n=>!S.blobs.has(n)); if(!names.length) return;
+  const names=S.clips.map(c=>c.name).filter(n=>!S.blobs.has(n)); if(!names.length) return;
   await Promise.all(names.map(n=>new Promise(res=>{ try{ const r=db.transaction("blobs").objectStore("blobs").get(k+"|"+n); r.onsuccess=()=>{ if(r.result&&S.file===file) S.blobs.set(n,r.result); res(); }; r.onerror=()=>res(); }catch(_){ res(); } })));
-  if(S.file===file){ renderClips(); renderQs(); }
+  if(S.file===file) renderClips();
 }
 function download(name){
   const blob=S.blobs.get(name); if(!blob) return;
@@ -4073,10 +4174,11 @@ function saveStill(){
 
 /* ---------- lagring per fil ---------- */
 const key=()=>S.file?"klippbordet:"+S.file.name+":"+S.file.size:null;
-function saveStore(){ try{ if(key()) localStorage.setItem(key(),JSON.stringify({clips:S.clips,qs:S.qs,inF:S.inF,outF:S.outF})); localStorage.setItem("klippbordet:prefix2",$("prefix").value); }catch(_){} }
+function saveStore(){ try{ if(key()) localStorage.setItem(key(),JSON.stringify({clips:S.clips,inF:S.inF,outF:S.outF,cuts:S.cuts,segOff:[...S.segOff]})); localStorage.setItem("klippbordet:prefix2",$("prefix").value); }catch(_){} }
 function loadStore(){
-  S.clips=[]; S.qs=[];
-  try{ const d=JSON.parse(localStorage.getItem(key())||"null"); if(d){ S.clips=d.clips||[]; S.qs=d.qs||[]; S.inF=d.inF??null; S.outF=d.outF??null; } }catch(_){}
+  S.clips=[]; S.cuts=[]; S.segOff=new Set();
+  try{ const d=JSON.parse(localStorage.getItem(key())||"null"); if(d){ S.clips=d.clips||[]; S.inF=d.inF??null; S.outF=d.outF??null;
+    S.cuts=Array.isArray(d.cuts)?d.cuts.filter(Number.isInteger).sort((a,b)=>a-b):[]; S.segOff=new Set(Array.isArray(d.segOff)?d.segOff:[]); } }catch(_){}
 }
 try{ const p=localStorage.getItem("klippbordet:prefix2"); if(p) $("prefix").value=p; }catch(_){}
 
@@ -4096,122 +4198,50 @@ function ensureClipThumb(c){
 function renderClips(){
   const box=$("clips"); box.innerHTML="";
   $("clipsEmpty").hidden=S.clips.length>0;
+  const missing=S.clips.filter(c=>!S.blobs.has(c.name)), ready=S.clips.filter(c=>S.blobs.has(c.name));
+  $("binTools").hidden=!S.clips.length;
+  $("bExportMissing").disabled=!missing.length||EXP.busy||!!S.noExport;
+  $("bExportMissing").textContent=missing.length?`Exportera alla som saknas (${missing.length})`:"Alla klipp är exporterade";
+  $("bZip").disabled=!ready.length;
+  $("bZip").textContent=`Ladda ner alla (.zip${ready.length?`, ${ready.length} klipp`:""})`;
   S.clips.forEach((c,i)=>{
+    const ok=S.blobs.has(c.name);
     const d=document.createElement("div"); d.className="card"+(REC.clip&&REC.clip.name===c.name?" sel":""); d.tabIndex=0;
     d.title="Lägg IN och UT i källan";
-    d.innerHTML=`<img class="th" alt=""><div class="meta"><b></b><span data-k="tc"></span><span data-k="len"></span></div>
-      <div class="acts">${S.blobs.has(c.name)?'<button data-a="dl">Ladda ner</button>':""}<button data-a="del" aria-label="Ta bort ur bin">✕</button></div>`;
+    d.innerHTML=`<img class="th" alt=""><div class="meta"><b></b><span data-k="tc"></span><span data-k="len"></span><span data-k="st"></span></div>
+      <div class="acts">${ok?'<button data-a="dl">Ladda ner</button>':`<button data-a="ex"${EXP.busy||S.noExport?" disabled":""}>Exportera</button>`}<button data-a="del" aria-label="Ta bort ur bin">✕</button></div>`;
     const img=d.querySelector("img"); if(c.thumb) img.src=c.thumb; else { img.removeAttribute("src"); ensureClipThumb(c); }
     d.querySelector("b").textContent=c.name; d.querySelector("b").title=c.name;
     d.querySelector('[data-k="tc"]').textContent=`${c.inTc} → ${c.outTc}`;
     d.querySelector('[data-k="len"]').textContent=`${(recLen(c)/S.fps).toFixed(2)} s${c.freeze?` + frys ${c.freeze} s`:""}`;
+    const st=d.querySelector('[data-k="st"]'); st.textContent=ok?"Exporterad":"Inte exporterad"; st.className=ok?"st ok":"st miss";
     d.onclick=e=>{ if(!e.target.closest("button")) loadClip(c); };
     d.onkeydown=e=>{ if((e.key==="Enter"||e.key===" ")&&e.target===d){ e.preventDefault(); loadClip(c); } };
     const dl=d.querySelector('[data-a="dl"]'); if(dl) dl.onclick=()=>download(c.name);
+    const ex=d.querySelector('[data-a="ex"]'); if(ex) ex.onclick=()=>runExport([c]);
     d.querySelector('[data-a="del"]').onclick=()=>{ S.clips.splice(i,1); S.blobs.delete(c.name); blobDel(c.name);
       if(REC.clip&&REC.clip.name===c.name) clearRec();
-      S.qs.forEach(q=>{ if(q.media===c.name) q.media=""; if(q.svar_media===c.name) q.svar_media=""; });
-      saveStore(); renderClips(); renderQs(); };
+      saveStore(); suggestName(); renderClips(); updateUi(); };
     box.appendChild(d);
   });
 }
-
-/* ---------- frågor ---------- */
-function newQ(){ return {fraga:"",alternativ:["","","",""],ratt:"A",forklaring:"",media:"",svar_media:""}; }
-function qClipState(name){ if(!name) return null; return S.blobs.has(name)?"ok":"miss"; }
-function renderQs(){
-  const box=$("qs"); box.innerHTML="";
-  const names=new Set(S.clips.map(c=>c.name)); S.qs.forEach(q=>{ if(q.media) names.add(q.media); if(q.svar_media) names.add(q.svar_media); });
-  const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
-  const opts=['<option value="">(ingen)</option>'].concat([...names].map(n=>`<option value="${esc(n)}">${esc(n)}${S.blobs.has(n)?"":" (ej exporterat)"}</option>`)).join("");
-  S.qs.forEach((q,i)=>{
-    const d=document.createElement("div"); d.className="q";
-    const chip=(label,name)=>{ const st=qClipState(name); if(!st) return ""; return `<span class="chip ${st}">${label}: ${esc(name)} ${st==="ok"?"✓ klar":"· ej exporterat"}</span>`; };
-    d.innerHTML=`
-      <div class="qhead"><strong>${i+1}. <span data-k="title"></span></strong><button data-a="del" style="min-height:28px;padding:3px 8px;font-size:12px">Ta bort</button></div>
-      <div class="chips">${chip("Fråga",q.media)}${chip("Svar",q.svar_media)}${!q.media?'<span class="chip">Inget frågeklipp</span>':""}</div>
-      <details${q.fraga?"":" open"}><summary>Redigera</summary><div class="edit">
-      <div class="field"><label for="q${i}f">Frågetext</label><textarea id="q${i}f" data-k="fraga"></textarea></div>
-      <div class="alts">${["A","B","C","D"].map((L,j)=>`<b>${L}</b><input id="q${i}a${j}" data-alt="${j}" aria-label="Alternativ ${L}">`).join("")}</div>
-      <div class="grid2">
-        <div class="field"><label for="q${i}r">Rätt svar</label><select id="q${i}r" data-k="ratt">${["A","B","C","D"].map(L=>`<option>${L}</option>`).join("")}</select></div>
-        <div class="field"><label for="q${i}m">Frågeklipp</label><select id="q${i}m" data-k="media">${opts}</select></div>
-      </div>
-      <div class="field"><label for="q${i}s">Svarsklipp (spelas efter svaret)</label><select id="q${i}s" data-k="svar_media">${opts}</select></div>
-      <div class="field"><label for="q${i}x">Förklaring (valfri)</label><input id="q${i}x" data-k="forklaring"></div>
-      </div></details>`;
-    const title=d.querySelector('[data-k="title"]'); title.textContent=q.fraga||"(ny fråga)";
-    d.querySelectorAll(".edit [data-k]").forEach(el=>{ el.value=q[el.dataset.k]||(el.dataset.k==="ratt"?"A":"");
-      el.oninput=()=>{ q[el.dataset.k]=el.value; if(el.dataset.k==="fraga") title.textContent=q.fraga||"(ny fråga)"; saveStore(); renderJson(); qSummary(); };
-      el.onchange=()=>{ q[el.dataset.k]=el.value; saveStore(); if(el.tagName==="SELECT"&&el.dataset.k!=="ratt") renderQs(); else { renderJson(); qSummary(); } }; });
-    d.querySelectorAll("[data-alt]").forEach(el=>{ el.value=q.alternativ[+el.dataset.alt]||""; el.oninput=()=>{ q.alternativ[+el.dataset.alt]=el.value; saveStore(); renderJson(); }; });
-    d.querySelector('[data-a="del"]').onclick=()=>{ S.qs.splice(i,1); saveStore(); renderQs(); };
-    box.appendChild(d);
-  });
-  renderJson(); qSummary();
-}
-function qFiles(){ const set=new Set(); S.qs.forEach(q=>{ if(q.media) set.add(q.media); if(q.svar_media) set.add(q.svar_media); }); return [...set]; }
-function qSummary(){
-  const files=qFiles(), ready=files.filter(n=>S.blobs.has(n)), missing=files.filter(n=>!S.blobs.has(n));
-  $("qSummary").textContent=S.qs.length?`${S.qs.length} ${S.qs.length===1?"fråga":"frågor"} · ${ready.length} av ${files.length} klipp exporterade`:"Inga frågor ännu. Lägg till från förslagen eller med + Ny fråga.";
-  $("bZip").disabled=!S.qs.length;
-  $("zipNote").textContent=missing.length?`Saknas fortfarande: ${missing.join(", ")}. Exportera dem först, annars kommer de inte med i paketet.`:"En mapp med importtexten och alla klipp, klar att ladda upp i Quiz i Play.";
-  $("zipNote").className=missing.length?"warn":"note";
-}
-function buildJson(){
-  return S.qs.map(q=>{ const o={fraga:q.fraga,alternativ:q.alternativ.slice(),ratt:q.ratt};
-    if(q.forklaring) o.forklaring=q.forklaring; if(q.media) o.media=q.media; if(q.svar_media) o.svar_media=q.svar_media; return o; });
-}
-function renderJson(){ $("json").textContent=JSON.stringify(buildJson()); }
-async function copyJson(){
-  const t=$("json").textContent;
-  try{ await navigator.clipboard.writeText(t); $("copyMsg").textContent="Kopierad."; }
-  catch(_){ const r=document.createRange(); r.selectNodeContents($("json")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); $("copyMsg").textContent="Markerad, tryck Cmd+C."; }
-  setTimeout(()=>$("copyMsg").textContent="",2500);
-}
-function renderAll(){ renderClips(); renderQs(); updateUi(); }
-/* Enkel zip utan komprimering (videon är redan komprimerad). Filnamn i UTF-8, så å, ä och ö följer med. */
-const CRC_T=(()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; t[n]=c>>>0; } return t; })();
-function crc32(u8){ let c=0xFFFFFFFF; for(let i=0;i<u8.length;i++) c=CRC_T[(c^u8[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
-async function makeZip(entries){ // [{name, data:Blob|string}]
-  const enc=new TextEncoder(), parts=[], central=[]; let off=0;
-  const d=new Date(), dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate(), tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
-  for(const e of entries){
-    const nm=enc.encode(e.name), dir=e.name.endsWith("/");
-    const u8=dir?new Uint8Array(0):(typeof e.data==="string"?enc.encode(e.data):new Uint8Array(await e.data.arrayBuffer()));
-    const crc=dir?0:crc32(u8), sz=u8.length;
-    const h=new DataView(new ArrayBuffer(30));
-    h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint16(6,0x0800,true); h.setUint16(8,0,true); h.setUint16(10,tm,true); h.setUint16(12,dt,true);
-    h.setUint32(14,crc,true); h.setUint32(18,sz,true); h.setUint32(22,sz,true); h.setUint16(26,nm.length,true); h.setUint16(28,0,true);
-    parts.push(h.buffer,nm,u8);
-    const c=new DataView(new ArrayBuffer(46));
-    c.setUint32(0,0x02014b50,true); c.setUint16(4,20,true); c.setUint16(6,20,true); c.setUint16(8,0x0800,true); c.setUint16(10,0,true); c.setUint16(12,tm,true); c.setUint16(14,dt,true);
-    c.setUint32(16,crc,true); c.setUint32(20,sz,true); c.setUint32(24,sz,true); c.setUint16(28,nm.length,true); c.setUint32(38,dir?0x10:0,true); c.setUint32(42,off,true);
-    central.push(c.buffer,nm); off+=30+nm.length+sz;
-  }
-  const cdSize=central.reduce((a,b)=>a+(b.byteLength??b.length),0);
-  const end=new DataView(new ArrayBuffer(22));
-  end.setUint32(0,0x06054b50,true); end.setUint16(8,entries.length,true); end.setUint16(10,entries.length,true); end.setUint32(12,cdSize,true); end.setUint32(16,off,true);
-  return new Blob([...parts,...central,end.buffer],{type:"application/zip"});
-}
-function packageName(){
+function renderAll(){ renderClips(); renderSegs(); updateUi(); }
+function zipName(){
   const pre=$("prefix").value.trim(), ep=S.ep!=null?pad(S.ep):"";
   let base=pre||ep?`${pre}${ep}`:(S.file?S.file.name.replace(/\.[^.]+$/,""):"klippbordet");
   base=base.replace(/[\\/:*?"<>|]+/g,"").replace(/\s+/g,"_").slice(0,60)||"klippbordet";
-  return "quiz_"+base;
+  return "klipp_"+base;
 }
 async function downloadZip(){
-  if(!S.qs.length) return;
-  const files=qFiles(), have=files.filter(n=>S.blobs.has(n)), missing=files.filter(n=>!S.blobs.has(n));
-  const folder=packageName(), json=JSON.stringify(buildJson(),null,2);
-  const readme=`Frågepaket från Klippbordet\n\n1. Öppna adminpanelen i Quiz i Play och välj Importera frågor.\n2. Klistra in innehållet i importtext.txt.\n3. Välj alla filer i mappen "filer" på en gång.\n\nFrågor: ${S.qs.length}\nKlipp: ${have.length}${missing.length?`\nSaknas (exporterades inte): ${missing.join(", ")}`:""}\n`;
-  const entries=[{name:folder+"/"},{name:`${folder}/importtext.txt`,data:json},{name:`${folder}/läs mig.txt`,data:readme},{name:`${folder}/filer/`}];
-  have.forEach(n=>entries.push({name:`${folder}/filer/${n}`,data:S.blobs.get(n)}));
-  $("bZip").disabled=true; $("zipNote").textContent="Packar…"; $("zipNote").className="note";
+  const have=S.clips.filter(c=>S.blobs.has(c.name)); if(!have.length) return;
+  const folder=zipName();
+  const entries=[{name:folder+"/"}]; have.forEach(c=>entries.push({name:`${folder}/${c.name}`,data:S.blobs.get(c.name)}));
+  $("bZip").disabled=true; setStatus("Packar…");
   try{ const z=await makeZip(entries); await saveBlob(z,folder+".zip");
-    $("zipNote").textContent=`${folder}.zip: ${S.qs.length} frågor, ${have.length} klipp${missing.length?`. Saknas: ${missing.join(", ")}`:""}.`; $("zipNote").className=missing.length?"warn":"note"; }
-  catch(e){ console.error(e); $("zipNote").textContent="Paketet kunde inte skapas: "+((e&&e.message)||e); $("zipNote").className="err"; }
-  finally{ $("bZip").disabled=!S.qs.length; }
+    const miss=S.clips.length-have.length;
+    setStatus(`${folder}.zip: ${have.length} klipp.`+(miss?` ${miss} klipp i bin är inte exporterade och kom inte med.`:""),miss?"warn":"note"); }
+  catch(e){ console.error(e); setStatus("Zip-filen kunde inte skapas: "+((e&&e.message)||e),"err"); }
+  finally{ renderClips(); }
 }
 
 /* ---------- händelser ---------- */
@@ -4224,9 +4254,12 @@ $("bPlay").onclick=togglePlay;
 $("bBackF").onclick=()=>step(-1); $("bFwdF").onclick=()=>step(1);
 $("bBackS").onclick=()=>step(-fpsInt()); $("bFwdS").onclick=()=>step(fpsInt());
 $("bSetIn").onclick=setIn; $("bSetOut").onclick=setOut; $("bPlayClip").onclick=playClip;
-$("bStill").onclick=saveStill; $("bExport").onclick=exportClip;
-$("bAddQ").onclick=()=>{ const q=newQ(); const n=S.clips.length; if(n) q.media=S.clips[n-1].name; S.qs.push(q); saveStore(); renderQs(); };
-$("bCopy").onclick=copyJson; $("bZip").onclick=downloadZip; $("bShuffle").onclick=shuffleQs;
+$("bCut").onclick=addCut; $("bSplitClip").onclick=splitClip;
+$("bStill").onclick=saveStill; $("bExport").onclick=exportClip; $("bAddBin").onclick=addToBin; $("bStop").onclick=stopExport;
+$("bExportMissing").onclick=()=>runExport(S.clips.filter(c=>!S.blobs.has(c.name)));
+$("bZip").onclick=downloadZip;
+$("bSegExport").onclick=segsExport; $("bSegBin").onclick=segsBin; $("bSegClear").onclick=clearCuts;
+$("bSegAll").onclick=()=>{ const all=segments(); const allOn=all.every(g=>!S.segOff.has(g.inF)); S.segOff=allOn?new Set(all.map(g=>g.inF)):new Set(); saveStore(); renderSegs(); };
 const doGoto=()=>{ const f=parseInput($("goto").value); if(f==null) return setStatus("Tidkoden gick inte att tolka.","err"); if(!vid.paused) vid.pause(); seekFrame(f); };
 $("bGoto").onclick=doGoto; $("goto").onkeydown=e=>{ if(e.key==="Enter") doGoto(); };
 /* Tolkar en IN/UT-tidkod och godtar bara rutor som finns i filen. */
@@ -4239,7 +4272,7 @@ function parseMark(str){
 $("inTc").onchange=()=>{ const f=parseMark($("inTc").value); if(f!=null){ S.inF=f; saveStore(); } updateUi(); };
 $("outTc").onchange=()=>{ const f=parseMark($("outTc").value); if(f!=null){ S.outF=f; saveStore(); } updateUi(); };
 $("freeze").oninput=updateUi;
-$("startTc").onchange=()=>{ const f=tcToFrames($("startTc").value); if(f!=null){ S.startTcFrames=f; $("startTc").dataset.src="manuell"; updateUi(); } };
+$("startTc").onchange=()=>{ const f=tcToFrames($("startTc").value); if(f!=null){ S.startTcFrames=f; $("startTc").dataset.src="manuell"; updateUi(); renderSegs(); } };
 $("prefix").onchange=()=>{ saveStore(); suggestName(); };
 $("outName").oninput=checkName;
 $("outName").onkeydown=e=>{ if(e.key==="Enter"&&!$("bExport").disabled) exportClip(); };
@@ -4253,572 +4286,10 @@ document.addEventListener("keydown",e=>{
   else if(k==="i"||k==="I") setIn();
   else if(k==="o"||k==="O") setOut();
   else if(k==="p"||k==="P") playClip();
+  else if(k==="s"||k==="S"){ e.preventDefault(); if(e.shiftKey) splitClip(); else addCut(); }
   else if(k==="+"||k==="=") tlZoom(0.5);
   else if(k==="-"||k==="_") tlZoom(2);
 });
-/* ---------- förslag från Claude ----------
-   Fungerar bara när sidan öppnas i claude.ai (förmågan "sample"). Annars är panelen dold. */
-const SUG={list:[],ctl:null,owner:null};
-const SAMPLEP=(window.claude&&window.claude.use)?window.claude.use("sample").catch(()=>null):Promise.resolve(null);
-const SUG_MAX=180000;
-/* ---- Undertextfil med ett eller flera avsnitt ----
-   Filen delas i avsnitt: först efter rubriker (t.ex. "Avsnitt 10", "Pgm 10", "Ep 10", "-010-"),
-   annars där tidkoderna börjar om. Avsnittet väljs efter videofilens namn och kan ändras i listan. */
-const SUBS={name:"",text:"",parts:[]};
-const EP_HEAD=/^[^\wåäö]{0,3}(?:avsnitt|avs|program|pgm|episod|episode|ep|del)[\s:#>\-_.]*(\d{1,3})\b|-(\d{3})[A-Z]?-/i;
-function subsSplit(text){
-  if(/<(html|body|div|p|span|section)\b/i.test(text)){
-    text=text.replace(/<(style|script|head)\b[\s\S]*?<\/\1>/gi,"\n").replace(/<br\s*\/?>/gi," ").replace(/<[^>]+>/g,"\n")
-      .replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'");
-    text=text.split(/\n/).map(l=>l.trim()).filter(Boolean).join("\n");
-  }
-  const lines=text.split(/\r?\n/);
-  // 1. Rubriker: korta rader med avsnittsnummer
-  const heads=[];
-  lines.forEach((l,i)=>{ const t=l.trim(); if(t.length&&t.length<=80){ const m=t.match(EP_HEAD); if(m){ const n=parseInt(m[1]||m[2],10); if(n>0&&(!heads.length||heads[heads.length-1].n!==n)) heads.push({i,n}); } } });
-  const distinct=new Set(heads.map(h=>h.n));
-  if(distinct.size>=2){
-    const parts=[]; heads.forEach((h,k)=>{ const end=k+1<heads.length?heads[k+1].i:lines.length; const body=lines.slice(h.i,end).join("\n").trim();
-      const prev=parts.find(p=>p.n===h.n); if(prev) prev.text+="\n"+body; else parts.push({n:h.n,text:body}); });
-    if(heads[0].i>0){ const pre=lines.slice(0,heads[0].i).join("\n").trim(); if(pre.length>200) parts.unshift({n:0,text:pre,label:"Före första rubriken"}); }
-    return parts;
-  }
-  // 2. Tidkoder som börjar om (mer än tio minuter bakåt) = nytt avsnitt
-  const tcRe=/(\d{1,2}):(\d{2}):(\d{2})(?:[:;.,](\d{1,3}))?/;
-  const parts=[]; let start=0, last=-1;
-  lines.forEach((l,i)=>{ const m=l.match(tcRe); if(!m) return; const sec=(+m[1])*3600+(+m[2])*60+(+m[3]);
-    if(last>=0&&(sec<last-600||sec>last+3600)){ parts.push(lines.slice(start,i).join("\n").trim()); start=i; } last=sec; });
-  parts.push(lines.slice(start).join("\n").trim());
-  return parts.filter(t=>t).map((t,k)=>({n:k+1,text:t}));
-}
-function videoEpisode(){
-  if(!S.file) return null; if(S.ep!=null) return S.ep;
-  const m=S.file.name.match(/(?:avsnitt|avs|program|pgm|episod|episode|ep|del)[ ._\-]*(\d{1,3})(?!\d)/i)||S.file.name.match(/-(\d{3})[A-Z]?-/);
-  return m?parseInt(m[1],10):null;
-}
-function subsSet(name,text){
-  SUBS.name=name; SUBS.text=text; SUBS.parts=text?subsSplit(text):[];
-  subsRender();
-}
-function subsRender(){
-  const has=!!SUBS.text, multi=SUBS.parts.length>1;
-  $("sugFileDel").hidden=!has; $("sugEpField").hidden=!multi;
-  if(!has){ $("sugFileNote").textContent="Läs in en fil med undertexter till ett eller flera avsnitt. Den sparas i webbläsaren, så du behöver bara göra det en gång."; $("sugEpNote").hidden=true; return; }
-  $("sugFileNote").textContent=`${SUBS.name}: ${multi?`${SUBS.parts.length} avsnitt hittade`:"ett avsnitt"}, ${SUBS.text.length.toLocaleString("sv-SE")} tecken.`;
-  if(!multi){ $("sugEpNote").hidden=true; return; }
-  const sel=$("sugEp"); const keep=sel.dataset.manual==="1"?sel.value:"";
-  sel.innerHTML=SUBS.parts.map((p,k)=>`<option value="${k}">${p.label||("Avsnitt "+p.n)} · ${p.text.length.toLocaleString("sv-SE")} tecken</option>`).join("");
-  const ep=videoEpisode(); const hit=ep!=null?SUBS.parts.findIndex(p=>p.n===ep):-1;
-  if(keep) sel.value=keep; else if(hit>=0) sel.value=String(hit);
-  const note=$("sugEpNote"); note.hidden=false;
-  if(keep){ note.textContent="Du har valt avsnitt själv."; note.className="note"; }
-  else if(hit>=0){ note.textContent=`Valt utifrån videofilen (avsnitt ${ep}).`; note.className="note"; }
-  else if(S.file){ note.textContent=ep!=null?`Videofilen ser ut att vara avsnitt ${ep}, men det avsnittet hittades inte i undertextfilen. Välj rätt avsnitt i listan.`:"Kunde inte se vilket avsnitt videofilen är. Välj rätt avsnitt i listan."; note.className="warn"; }
-  else { note.textContent="Öppna avsnittet, så väljs rätt undertexter automatiskt."; note.className="note"; }
-}
-function sugSource(){
-  const pasted=$("sugText").value.trim(); if(pasted) return {text:pasted,label:""};
-  if(!SUBS.text) return {text:"",label:""};
-  if(SUBS.parts.length>1){ const p=SUBS.parts[+$("sugEp").value||0]; return {text:p.text,label:p.label||("avsnitt "+p.n)}; }
-  return {text:SUBS.text.trim(),label:""};
-}
-async function subsStore(){ const db=await idb(); if(!db) return; try{ db.transaction("blobs","readwrite").objectStore("blobs").put({name:SUBS.name,text:SUBS.text},"subs:senaste"); }catch(_){} }
-async function subsRestore(){ const db=await idb(); if(!db) return;
-  await new Promise(res=>{ try{ const r=db.transaction("blobs").objectStore("blobs").get("subs:senaste"); r.onsuccess=()=>{ if(r.result&&r.result.text&&!SUBS.text) subsSet(r.result.name,r.result.text); res(); }; r.onerror=()=>res(); }catch(_){ res(); } }); }
-$("sugFileDel").onclick=async()=>{ subsSet("",""); $("sugEp").dataset.manual=""; const db=await idb(); if(db) try{ db.transaction("blobs","readwrite").objectStore("blobs").delete("subs:senaste"); }catch(_){} };
-$("sugEp").onchange=()=>{ $("sugEp").dataset.manual="1"; subsRender(); };
-/* ---- Bildrutor till Claude ----
-   Rutorna tas ur videon här i webbläsaren, märks med nummer och tidkod och skickas med förfrågan.
-   Claude hänvisar till dem med nummer, så att tidkoderna blir exakta. */
-const SIMG={lim:null,frames:[]}; // frames: [{no,f,tc,url}]
-let stillCache={file:null,sinks:{}};
-async function stillSink(h){
-  if(stillCache.file!==S.file) stillCache={file:S.file,sinks:{}};
-  if(!stillCache.sinks[h]){ stillCache.sinks[h]=(async()=>{ const inp=new M.Input({source:new M.BlobSource(S.file),formats:M.ALL_FORMATS}); const vt=await inp.getPrimaryVideoTrack(); if(!vt||!(await vt.canDecode())) throw new Error("Videon kan inte avkodas."); return new M.CanvasSink(vt,{height:h}); })(); }
-  return stillCache.sinks[h];
-}
-const toBlob=(c,type,q)=>new Promise((res,rej)=>{ if(c.convertToBlob) c.convertToBlob({type,quality:q}).then(res,rej); else c.toBlob(b=>b?res(b):rej(new Error("Bilden kunde inte skapas.")),type,q); });
-async function grabFrames(count,signal,onProg){
-  const sink=await stillSink(432);
-  let a=0,b=S.totalFrames-1;
-  if($("sugRange").value==="io"){ if(S.inF==null||S.outF==null) throw new Error("Sätt IN och UT runt scenen först, eller välj Hela avsnittet."); a=S.inF; b=S.outF; }
-  else { const m=Math.round(S.totalFrames*0.01); a+=m; b-=m; }
-  const n=Math.max(1,Math.min(count,b-a+1)), fr=[...new Set(Array.from({length:n},(_,k)=>Math.round(a+(b-a)*(n===1?0.5:k/(n-1)))))];
-  SIMG.frames.forEach(x=>URL.revokeObjectURL(x.url)); SIMG.frames=[];
-  const blobs=[];
-  for(let k=0;k<fr.length;k++){
-    if(signal&&signal.aborted) throw {code:"cancelled"};
-    const f=fr[k], wc=await sink.getCanvas((f+0.25)/S.fps); if(!wc) continue;
-    const src=wc.canvas, c=document.createElement("canvas"); c.width=src.width; c.height=src.height;
-    const g=c.getContext("2d"); g.drawImage(src,0,0);
-    const no=SIMG.frames.length+1, label=`Bild ${no} · ${srcTc(f)}`;
-    g.font="600 20px sans-serif"; const w=g.measureText(label).width+16;
-    g.fillStyle="rgba(0,0,0,.72)"; g.fillRect(0,0,w,32); g.fillStyle="#fff"; g.fillText(label,8,23);
-    const blob=await toBlob(c,"image/jpeg",0.82); blobs.push(blob);
-    SIMG.frames.push({no,f,tc:srcTc(f),url:URL.createObjectURL(blob)});
-    onProg&&onProg(k+1,fr.length);
-  }
-  return blobs;
-}
-async function frameCanvas(f,h){ const sink=await stillSink(h); const wc=await sink.getCanvas((f+0.25)/S.fps); if(!wc) throw new Error("Bildrutan kunde inte läsas."); return wc.canvas; }
-/* Rutnät 2×2 med runda bokstavsmärken (A–D). Svarsbilden tonar ner de felaktiga rutorna. */
-async function makeGrid(frames,correct){
-  const TW=640,TH=360,G=10, cv=document.createElement("canvas"); cv.width=TW*2+G*3; cv.height=TH*2+G*3;
-  const g=cv.getContext("2d"); g.fillStyle="#ffffff"; g.fillRect(0,0,cv.width,cv.height);
-  for(let i=0;i<4;i++){
-    const src=await frameCanvas(frames[i],TH), x=G+(i%2)*(TW+G), y=G+Math.floor(i/2)*(TH+G);
-    const s2=Math.max(TW/src.width,TH/src.height), dw=src.width*s2, dh=src.height*s2;
-    g.save(); g.beginPath(); g.rect(x,y,TW,TH); g.clip();
-    if(correct!=null&&i!==correct) g.filter="grayscale(.7) brightness(.4)";
-    g.drawImage(src,x+(TW-dw)/2,y+(TH-dh)/2,dw,dh); g.restore(); g.filter="none";
-    if(correct!=null&&i===correct){ g.strokeStyle="#1f8a50"; g.lineWidth=8; g.strokeRect(x+4,y+4,TW-8,TH-8); }
-    const r=30,cx=x+16+r,cy=y+16+r; g.fillStyle="#0D6F7E"; g.beginPath(); g.arc(cx,cy,r,0,Math.PI*2); g.fill();
-    g.fillStyle="#fff"; g.font="700 40px sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText("ABCD"[i],cx,cy+2); g.textAlign="start"; g.textBaseline="alphabetic";
-  }
-  return toBlob(cv,"image/png");
-}
-async function thumbData(f){ const c=await frameCanvas(f,144); return c.toDataURL("image/jpeg",0.7); }
-function sugKey(){ const k=key(); return k?k+":forslag":null; }
-function sugSave(){ try{ const k=sugKey(); if(k) localStorage.setItem(k,JSON.stringify({list:SUG.list})); }catch(_){} }
-/* Förslag som gjorts innan ett avsnitt öppnats (eller medan ett annat var öppet och listan
-   för den här filen är tom) följer med till filen som öppnas, i stället för att försvinna. */
-/* Förslag hör till en videofil. Bara förslag som gjorts innan någon fil öppnats följer med
-   till den första filen; byter man fil visas den filens egna förslag (eller inga). */
-function sugLoad(){
-  const carry=SUG.owner==null?SUG.list.filter(x=>!x.added):[];
-  let d=null; try{ const k=sugKey(); d=k&&JSON.parse(localStorage.getItem(k)||"null"); }catch(_){}
-  if(d&&d.list&&d.list.length) SUG.list=d.list;
-  else { SUG.list=carry; if(carry.length) sugSave(); }
-  SUG.owner=sugKey();
-  sugSetStatus(SUG.list.length?`${SUG.list.length} förslag för den här filen.`:"Claude läser bara texten. Tidkoderna är ungefärliga, så lyssna och justera IN och UT innan du exporterar.");
-  sugRender();
-}
-function sugSetStatus(t,cls){ $("sugStatus").textContent=t; $("sugStatus").className=cls||"note"; }
-function sugPrompt(){
-  const fps=S.fps||25, start=$("startTc").value||"01:00:00:00";
-  const src=sugSource(); let text=src.text; let cut=false;
-  if(text.length>SUG_MAX){ text=text.slice(0,SUG_MAX); cut=true; }
-  const n=Math.max(1,Math.min(20,Math.round(+$("sugN").value)||5)), typ=$("sugType").value, wish=$("sugWish").value.trim();
-  const finns=S.qs.map(q=>q.fraga).filter(Boolean);
-  const imgs=SIMG.frames.length>0;
-  const p=`Du hjälper en redaktör på SVT att göra quizfrågor med videoklipp till "Quiz i Play". ${imgs?`Du får ${SIMG.frames.length} bildrutor ur avsnittet${text?" och repliker eller undertext":""}. Du hör inte ljudet.`:"Underlaget nedan är repliker eller undertext ur ett tv-avsnitt. Du ser bara texten, inte bild eller ljud."}
-
-UPPGIFT
-Föreslå ${n} flervalsfrågor${typ?` av typen "${typ}"`:""}. Varje fråga har ett frågeklipp ur avsnittet och, när det passar, ett svarsklipp som visas efter att spelaren svarat.
-
-FRÅGETYPER SOM FUNGERAR
-- Fullfölj repliken: klippet bryts mitt i en mening, med frysruta, och fyra möjliga fortsättningar. Svarsklippet är samma scen som fortsätter, så att facit hörs. Den starkaste formen.
-- Vad händer härnäst?: klippet stannar före en reaktion eller ett beslut. Svarsklippet visar fortsättningen.
-- Vem sa det?: repliken hörs medan den som talar inte syns. Alternativen är fyra personer i avsnittet. Används bara om underlaget visar vem som talar.
-- Vad fick hen höra?: klipp på en reaktion utan sammanhang.
-${imgs?`- Vem kommer in i rummet?: klippet stannar precis innan någon kommer in eller dyker upp i bild. Svarsklippet visar vem det var.
-- Vilket ansiktsuttryck?: klippet stannar före en reaktion. Alternativen beskriver fyra uttryck (t.ex. "skrattar", "ser chockad ut"). Svarsklippet visar reaktionen.
-- Vilken bild är rätt?: fyra bildrutor som alternativ, t.ex. "Vilken var brudens klänning?" eller "Vilken av de här platserna åkte paret till?". Använd då fältet "bildalternativ" med fyra bildnummer i ordningen A–D. Felaktiga alternativ ska vara rimliga och likna det rätta (samma slags motiv), men får inte också vara rätt.
-- Detaljen: en detalj som syns i bild (en sak på bordet, en tatuering, en skylt). Frågan kan vara ett kort klipp eller fyra bildalternativ.
-`:""}
-REDAKTIONELLA REGLER (viktiga)
-- Hitta aldrig på fakta om verkliga personer. Allt rätt svar ska stå i underlaget.
-- Felaktiga alternativ ska vara lika långa och lika konkreta som det rätta, så att svaret inte går att gissa på formen. Kontrollera att inget påhittat alternativ råkar vara sant enligt underlaget.
-- Bygger frågan på ett tveksamt påstående i programmet, formulera den som "enligt X" och reda ut det i förklaringen.
-- Skriv på svenska.
-${imgs?`- Avgör aldrig vem en person är utifrån utseendet. Ett namn får bara komma från underlaget (t.ex. talarangivelser) eller från text i bild, som namnskyltar. Annars beskriver du personen ("kvinnan i grön klänning") och skriver i "osakerhet" att redaktören ska fylla i namnet.
-- Bygg bara frågor på sådant som tydligt syns i bildrutorna. Gissa inte vad som händer mellan rutorna; skriv i "osakerhet" vad redaktören ska kontrollera i videon.
-`:""}
-TIDKODER
-- Avsnittsfilen går i ${fps} bildrutor per sekund. Filens första bildruta har källtidkoden ${start}.
-- Ange alla tider som källtidkod HH:MM:SS:FF (FF = bildruta 00–${String(Math.round(fps)-1).padStart(2,"0")}).
-- Om underlagets tider räknas från filens början (t.ex. 00:05:03,880 eller 05:03:22), lägg till starttidkoden. Om de redan är källtidkoder, använd dem som de är.
-- Undertexttider är ungefärliga. Låt frågeklippet börja ungefär en halv sekund före första repliken och vara 3–10 sekunder långt. För "Fullfölj repliken": låt klippet sluta mitt i repliken, före de ord som ska gissas, och uppskatta tidpunkten utifrån var i undertextraden orden står. Skriv i "osakerhet" vad redaktören behöver lyssna efter.
-- Frysruta i slutet av frågeklippet: 2 sekunder för "Fullfölj repliken", "Vad händer härnäst?", "Vem kommer in i rummet?" och "Vilket ansiktsuttryck?", annars 0.
-${imgs?`- Bildrutorna är märkta "Bild N · tidkod". Använd de tidkoderna som hållpunkter för klippen.
-
-BILDRUTOR
-${SIMG.frames.map(x=>`Bild ${x.no} = ${x.tc}`).join("\n")}
-`:""}
-${finns.length?`\nFRÅGOR SOM REDAN FINNS (upprepa dem inte)\n${finns.map(f=>"- "+f).join("\n")}\n`:""}${wish?`\nREDAKTÖRENS ÖNSKEMÅL\n${wish}\n`:""}
-SVARSFORMAT
-Svara med enbart ett JSON-objekt i den här formen:
-{"fragor":[{"typ":"Fullfölj repliken","fraga":"Hur avslutar Anna meningen?","alternativ":["…","…","…","…"],"ratt":"B","forklaring":"kort text som visas efter svaret","klipp":{"in":"01:17:15:00","ut":"01:17:19:17","frys":2},"svar":{"in":"01:17:15:00","ut":"01:17:24:10"},"underlag":"den replik eller rad frågan bygger på, ordagrant","osakerhet":"vad som behöver kontrolleras"}]}
-"svar" får vara null om inget svarsklipp behövs. "ratt" är A, B, C eller D.${imgs?`
-För en fråga med bildalternativ: lägg till "bildalternativ":[nr,nr,nr,nr] (bildnummer i ordningen A–D), sätt "alternativ" till korta beskrivningar av de fyra bilderna, och sätt "klipp" och "svar" till null.`:""}
-
-UNDERLAG${src.label?` (${src.label})`:""}${cut?" (förkortat, för långt för att skicka helt)":""}
-${text||"(ingen text, bara bildrutorna)"}`;
-  return {p,cut};
-}
-function sugNextNames(withAnswer,kind="klipp",ext="mp4"){
-  const pre=$("prefix").value.trim(), ep=S.ep!=null?pad(S.ep):"", head=(pre||ep)?`${pre}${ep}_`:"";
-  const used=new Set(S.clips.map(c=>c.name)); S.qs.forEach(q=>{ used.add(q.media); used.add(q.svar_media); }); SUG.list.forEach(x=>{ used.add(x.media); if(x.svar_media) used.add(x.svar_media); });
-  let n=1; while(used.has(`${head}${kind}${pad(n)}.${ext}`)||used.has(`${head}${kind}${pad(n)}_svar.${ext}`)) n++;
-  return {media:`${head}${kind}${pad(n)}.${ext}`, svar_media:withAnswer?`${head}${kind}${pad(n)}_svar.${ext}`:""};
-}
-function sugTcOk(tc){ return typeof tc==="string" && tcToFrames(tc)!=null; }
-function shuffledIdx(n){ const a=[...Array(n).keys()]; for(let i=n-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
-/* Blandar alternativen i färdiga frågor. Frågor med bildrutnät hoppas över, eftersom bokstäverna sitter i bilden. */
-function shuffleQs(){
-  let n=0,skip=0;
-  S.qs.forEach(q=>{
-    if(/\.(png|jpe?g|webp)$/i.test(q.media||"")){ skip++; return; }
-    const ri="ABCD".indexOf(q.ratt||"A"), perm=shuffledIdx(4), a=q.alternativ.slice(0,4);
-    while(a.length<4) a.push("");
-    q.alternativ=perm.map(i=>a[i]); q.ratt="ABCD"[perm.indexOf(ri<0?0:ri)]; n++;
-  });
-  saveStore(); renderQs();
-  $("copyMsg").textContent=`Blandade ${n} ${n===1?"fråga":"frågor"}${skip?`, hoppade över ${skip} bildfråga${skip===1?"":"r"}`:""}.`;
-  setTimeout(()=>$("copyMsg").textContent="",4000);
-}
-function sugAccept(data){
-  const arr=Array.isArray(data)?data:(data&&Array.isArray(data.fragor)?data.fragor:null);
-  if(!arr) throw new Error("Svaret hade inte rätt form.");
-  let added=0;
-  for(const r of arr){
-    if(!r||!r.fraga) continue;
-    const alt=Array.isArray(r.alternativ)?r.alternativ.slice(0,4).map(String):[]; while(alt.length<4) alt.push("");
-    let ratt=String(r.ratt??"A").trim().toUpperCase(); if(/^[0-3]$/.test(ratt)) ratt="ABCD"[+ratt]; if(!"ABCD".includes(ratt)||ratt.length!==1) ratt="A";
-    let ba=Array.isArray(r.bildalternativ)?r.bildalternativ.map(v=>SIMG.frames.find(x=>x.no===+v)).filter(Boolean):[];
-    // Slumpa ordningen så att rätt svar inte alltid hamnar på samma bokstav
-    { const perm=shuffledIdx(4), ri="ABCD".indexOf(ratt);
-      const a2=perm.map(i=>alt[i]); alt.splice(0,4,...a2); ratt="ABCD"[perm.indexOf(ri)];
-      if(ba.length===4) ba=perm.map(i=>ba[i]); }
-    if(ba.length===4){
-      const names=sugNextNames(true,"bild","png");
-      SUG.list.push({typ:String(r.typ||"Vilken bild är rätt?"),fraga:String(r.fraga),alternativ:alt.map((a,j)=>a||("Bild "+"ABCD"[j])),ratt,forklaring:String(r.forklaring||""),
-        klipp:{in:"",ut:"",frys:0},svar:null,imgAlts:ba.map(x=>x.f),thumbs:[],underlag:String(r.underlag||""),osakerhet:String(r.osakerhet||""),
-        media:names.media,svar_media:names.svar_media,added:false});
-      added++; continue;
-    }
-    const k=r.klipp||{}, sv=r.svar&&sugTcOk(r.svar.in)&&sugTcOk(r.svar.ut)?{in:r.svar.in,ut:r.svar.ut}:null;
-    const names=sugNextNames(!!sv);
-    SUG.list.push({typ:String(r.typ||""),fraga:String(r.fraga),alternativ:alt,ratt,forklaring:String(r.forklaring||""),
-      klipp:{in:sugTcOk(k.in)?k.in:"",ut:sugTcOk(k.ut)?k.ut:"",frys:Math.max(0,Math.min(20,+k.frys||0))},svar:sv,
-      underlag:String(r.underlag||""),osakerhet:String(r.osakerhet||""),media:names.media,svar_media:names.svar_media,added:false});
-    added++;
-  }
-  return added;
-}
-/* Laddar ett föreslaget klipp. Svaret visas på kortet (msg), eftersom panelens statusrad ofta ligger utanför bild. */
-function sugLoadClip(x,which,msg){
-  const say=(t,cls)=>{ if(msg){ msg.textContent=t; msg.className=cls||"note"; msg.hidden=false; } else sugSetStatus(t,cls); };
-  try{
-    if(!S.dur) return say("Öppna avsnittet först (Öppna avsnitt… högst upp), så kan klippet laddas.","warn");
-    const c=which==="svar"?x.svar:x.klipp; if(!c||!c.in||!c.ut) return say("Förslaget saknar giltiga tidkoder för klippet.","warn");
-    const fi=tcToFrames(c.in)-S.startTcFrames, fo=tcToFrames(c.ut)-S.startTcFrames;
-    if(fi<0||fo>=S.totalFrames||fo<fi) return say(`Tidkoderna ${c.in}–${c.ut} ligger utanför filen (${srcTc(0)}–${srcTc(Math.max(0,S.totalFrames-1))}) eller är omkastade. Kontrollera starttidkoden under Inställningar.`,"warn");
-    S.inF=fi; S.outF=fo; $("freeze").value=which==="svar"?0:(c.frys||0);
-    $("outName").value=which==="svar"?x.svar_media:x.media; checkName(); if(!vid.paused) vid.pause(); seekFrame(fi); saveStore(); updateUi();
-    say(`Laddat: ${c.in}–${c.ut} som ${which==="svar"?x.svar_media:x.media}. Lyssna med Spela IN→UT, justera och exportera.`);
-    const top=document.querySelector(".main"); if(top) top.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
-  }catch(e){ console.error(e); say("Klippet kunde inte laddas: "+((e&&e.message)||e),"err"); }
-}
-async function sugAdd(x,msg){
-  if(x.imgAlts){
-    if(!S.dur){ if(msg){ msg.textContent="Öppna avsnittet först, så kan bilderna skapas."; msg.className="warn"; msg.hidden=false; } return; }
-    try{ if(msg){ msg.textContent="Skapar fråge- och svarsbild…"; msg.className="note"; msg.hidden=false; }
-      const ri="ABCD".indexOf(x.ratt), qb=await makeGrid(x.imgAlts,null), ab=await makeGrid(x.imgAlts,ri);
-      S.blobs.set(x.media,qb); blobPut(x.media,qb); S.blobs.set(x.svar_media,ab); blobPut(x.svar_media,ab);
-      if(msg){ msg.textContent=`Skapade ${x.media} och ${x.svar_media}.`; }
-    }catch(e){ console.error(e); if(msg){ msg.textContent="Bilderna kunde inte skapas: "+((e&&e.message)||e); msg.className="err"; } return; }
-  }
-  const q=newQ(); q.fraga=x.fraga; q.alternativ=x.alternativ.slice(); q.ratt=x.ratt; q.forklaring=x.forklaring; q.media=x.media; q.svar_media=x.svar_media;
-  S.qs.push(q); x.added=true; saveStore(); sugSave(); renderQs(); sugRender();
-}
-function sugRender(){
-  const box=$("sugList"); box.innerHTML="";
-  SUG.list.forEach((x,i)=>{
-    const d=document.createElement("div"); d.className="sug"+(x.added?" added":"");
-    const el=(tag,cls,txt)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; };
-    if(x.typ) d.appendChild(el("div","typ",x.typ));
-    d.appendChild(el("p","fr",x.fraga));
-    if(x.imgAlts){
-      const g=el("div","imgs");
-      x.imgAlts.forEach((f,j)=>{ const fig=el("figure","ABCD"[j]===x.ratt?"ok":""), im=document.createElement("img"); im.alt=x.alternativ[j]||"";
-        const fr=SIMG.frames.find(y=>y.f===f); if(x.thumbs[j]) im.src=x.thumbs[j]; else if(fr) im.src=fr.url;
-        if(!x.thumbs[j]&&S.dur) thumbData(f).then(u=>{ x.thumbs[j]=u; im.src=u; sugSave(); }).catch(()=>{});
-        fig.appendChild(im); fig.appendChild(el("figcaption","","ABCD"[j])); g.appendChild(fig); });
-      d.appendChild(g);
-    }
-    const ol=el("ol"); ol.type="A"; x.alternativ.forEach((a,j)=>{ const li=el("li","ABCD"[j]===x.ratt?"ok":"",a+("ABCD"[j]===x.ratt?"  (rätt)":"")); ol.appendChild(li); }); d.appendChild(ol);
-    if(x.osakerhet&&/namn/i.test(x.osakerhet)) d.appendChild(el("p","warn","Fyll i namn: "+x.osakerhet));
-    const a=el("div","acts"), msg=el("p","note"); msg.hidden=true; msg.setAttribute("role","status");
-    if(!x.imgAlts){ const b1=el("button","","Ladda frågeklippet"); b1.onclick=()=>sugLoadClip(x,"klipp",msg); a.appendChild(b1); }
-    if(x.svar){ const b2=el("button","","Ladda svarsklippet"); b2.onclick=()=>sugLoadClip(x,"svar",msg); a.appendChild(b2); }
-    const b3=el("button",x.added?"":"primary",x.added?"Tillagd":"Lägg till som fråga"); b3.disabled=x.added; b3.onclick=()=>sugAdd(x,msg); a.appendChild(b3);
-    const b4=el("button","","Ta bort"); b4.onclick=()=>{ SUG.list.splice(i,1); sugSave(); sugRender(); }; a.appendChild(b4);
-    d.appendChild(a); d.appendChild(msg); box.appendChild(d);
-  });
-}
-const SUG_ERR={not_granted:"Sidan fick inte använda Claude. Du kan ändra det under artifactens behörigheter.",sampling_disabled:"Claude är inte tillgängligt för ditt konto här.",
-  rate_limited:"För många förfrågningar just nu, eller så är din användningsgräns nådd. Försök igen om en stund.",prompt_too_large:"Underlaget är för långt. Klistra in en kortare del av avsnittet.",
-  refused:"Claude avböjde att svara på det här underlaget. Prova att formulera önskemålet annorlunda.",invalid_json:"Svaret gick inte att läsa. Försök igen, eller be om färre frågor.",
-  empty_completion:"Claude svarade inte. Försök igen med kortare underlag.",session_expired:"Du behöver logga in på claude.ai igen.",upstream_error:"Anslutningen bröts. Försök igen."};
-async function sugGo(){
-  const sample=await SAMPLEP; if(!sample) return;
-  const useImg=!$("sugImgBox").hidden&&$("sugImg").checked;
-  if(!sugSource().text&&!useImg) return sugSetStatus("Läs in en undertextfil eller klistra in repliker först.","warn");
-  if(useImg&&!S.dur) return sugSetStatus("Öppna avsnittet först, så kan bildrutor tas ut.","warn");
-  SUG.ctl=new AbortController(); $("sugGo").disabled=true; $("sugStop").hidden=false;
-  try{
-    let images;
-    if(useImg){ sugSetStatus("Tar ut bildrutor…");
-      images=await grabFrames(SIMG.lim.maxCount,SUG.ctl.signal,(k,n)=>sugSetStatus(`Tar ut bildrutor… ${k}/${n}`)); }
-    else { SIMG.frames.forEach(x=>URL.revokeObjectURL(x.url)); SIMG.frames=[]; }
-    const {p,cut}=sugPrompt();
-    sugSetStatus(useImg?`Claude tittar på ${images.length} bildrutor… Det kan ta ett par minuter.`:"Claude tänker… Det brukar ta mellan en halv och två minuter.");
-    const opts={signal:SUG.ctl.signal,cache:false,onText:({text})=>sugSetStatus(`Claude skriver förslag… ${text.length} tecken`)}; if(images&&images.length) opts.images=images;
-    const data=await sample.json(p,opts);
-    const n=sugAccept(data); sugSave(); sugRender(); suggestName();
-    sugSetStatus(n?`${n} förslag klara${cut?" (underlaget förkortades)":""}.${useImg?" Namn kommer bara från undertext eller text i bild; Claude känner inte igen ansikten.":""}`:"Inga användbara förslag kom tillbaka. Prova med mer underlag.",n?"note":"warn");
-  }catch(e){
-    if(e&&e.code==="cancelled") sugSetStatus("Avbrutet.");
-    else if(e&&(e.code==="images_unavailable"||e.code==="image_rejected")) sugSetStatus("Bildrutorna kunde inte skickas. Prova utan bildrutor.","warn");
-    else if(e instanceof Error) sugSetStatus(e.message,"warn");
-    else if(e&&(e.code==="not_granted"||e.code==="sampling_disabled")){ sugSetStatus(SUG_ERR[e.code],"warn"); }
-    else sugSetStatus(SUG_ERR[e&&e.code]||("Något gick fel: "+((e&&(e.message||e.code))||e)),"warn");
-  }finally{ $("sugGo").disabled=false; $("sugStop").hidden=true; SUG.ctl=null; }
-}
-$("sugGo").onclick=sugGo; $("sugStop").onclick=()=>SUG.ctl&&SUG.ctl.abort();
-$("sugFile").onchange=async e=>{ const f=e.target.files[0]; if(!f) return;
-  try{ const t=await f.text(); subsSet(f.name,t); subsStore(); }
-  catch(_){ $("sugFileNote").textContent="Filen gick inte att läsa."; }
-  e.target.value=""; };
-SAMPLEP.then(async s=>{ if(!s) return; $("sugPanel").hidden=false; sugLoad(); subsRestore();
-  const lim=await (s.limits?s.limits().catch(()=>null):null);
-  if(lim&&lim.images){ SIMG.lim={maxCount:Math.max(1,Math.min(20,lim.images.maxCount||8))}; $("sugImgBox").hidden=false; }
-});
-function sugImgUi(){ const on=$("sugImg").checked; $("sugRangeField").hidden=!on; $("sugImgNote").hidden=!on;
-  if(on&&SIMG.lim){ $("sugImgNote").textContent=`${SIMG.lim.maxCount} bildrutor skickas, jämnt fördelade. För fler detaljer: markera en scen med IN och UT och välj "Bara mellan IN och UT". Claude känner inte igen vem någon är; namn måste stå i undertexten eller i bild.`; } }
-$("sugImg").onchange=sugImgUi;
-$("sugType").addEventListener("change",()=>{ const o=$("sugType").selectedOptions[0]; if(o&&o.parentElement.tagName==="OPTGROUP"&&!$("sugImgBox").hidden&&!$("sugImg").checked){ $("sugImg").checked=true; sugImgUi(); } });
-/* ---------- Transkribera tal ----------
-   Talet blir text med KB-Whisper (Kungliga bibliotekets svenska Whisper-modeller) via transformers.js,
-   här i webbläsaren. Biblioteket hämtas från jsDelivr och modellen från Hugging Face första gången;
-   sedan ligger de i webbläsarens cache. Ljudet avkodas med Mediabunny, mixas till mono, samplas om
-   till 16 kHz och delas i block om högst 30 sekunder, helst vid ett tyst ställe. */
-const TR_LIB="https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.5/dist/transformers.min.js";
-const TR_MODELS={tiny:"onnx-community/kb-whisper-tiny-ONNX",base:"onnx-community/kb-whisper-base-ONNX",small:"onnx-community/kb-whisper-small-ONNX"};
-const TR_SR=16000;
-const TR={segs:[],run:null,worker:null,model:null,device:null,id:0,pending:null};
-/* Motorn körs i en egen tråd (Web Worker) så att sidan inte hackar. Går det inte att starta en
-   sådan körs samma kod på sidan i stället. Den skickas som text till tråden, så den får inte
-   använda något utanför sig själv. */
-function trEngine(post,LIB){
-  let asr=null,key=null,dev=null;
-  return async m=>{
-    try{
-      if(m.type==="load"){
-        if(asr&&key===m.model){ post({type:"ready",device:dev}); return; }
-        if(asr){ try{ await asr.dispose(); }catch(_){} asr=null; key=null; }
-        const T=await import(LIB);
-        T.env.allowLocalModels=false;
-        const files={};
-        const progress_callback=p=>{ if(p.status!=="progress"||!p.file) return; files[p.file]={l:p.loaded||0,t:p.total||0};
-          let l=0,t=0; for(const k in files){ l+=files[k].l; t+=files[k].t; } post({type:"progress",loaded:l,total:t}); };
-        const q8={encoder_model:"q8",decoder_model_merged:"q8"};
-        dev="wasm";
-        try{ if(navigator.gpu&&await navigator.gpu.requestAdapter()) dev="webgpu"; }catch(_){}
-        if(dev==="webgpu"){
-          try{ asr=await T.pipeline("automatic-speech-recognition",m.model,{device:"webgpu",dtype:{encoder_model:"fp32",decoder_model_merged:"q4"},progress_callback}); }
-          catch(e){ console.warn("WebGPU gick inte, kör på processorn",e); dev="wasm"; }
-        }
-        if(!asr) asr=await T.pipeline("automatic-speech-recognition",m.model,{device:"wasm",dtype:q8,progress_callback});
-        key=m.model; post({type:"ready",device:dev});
-      } else if(m.type==="run"){
-        const out=await asr(m.audio,{language:"sv",task:"transcribe",return_timestamps:true});
-        post({type:"result",id:m.id,chunks:(out.chunks||[]).map(c=>({s:c.timestamp[0],e:c.timestamp[1],t:c.text}))});
-      }
-    }catch(e){ post({type:"error",id:m.id,message:String((e&&e.message)||e)}); }
-  };
-}
-function trInline(){
-  const t=new EventTarget(), h=trEngine(m=>t.dispatchEvent(new MessageEvent("message",{data:m})),TR_LIB);
-  t.postMessage=m=>setTimeout(()=>h(m),0); t.terminate=()=>{}; t.inline=true; return t;
-}
-function trWorker(){
-  if(TR.worker) return TR.worker;
-  let w=null;
-  try{
-    const src=`const h=(${trEngine.toString()})(m=>self.postMessage(m),${JSON.stringify(TR_LIB)});self.onmessage=e=>h(e.data);`;
-    w=new Worker(URL.createObjectURL(new Blob([src],{type:"text/javascript"})),{type:"module"});
-  }catch(_){ w=null; }
-  return TR.worker=w||trInline();
-}
-/* Skickar ett meddelande till motorn och väntar på svaret. */
-function trCall(msg,onProg){
-  const w=trWorker();
-  return new Promise((res,rej)=>{
-    const done=()=>{ w.removeEventListener("message",on); w.removeEventListener("error",onErr); TR.pending=null; };
-    const on=e=>{ const d=e.data;
-      if(d.type==="progress"){ onProg&&onProg(d); return; }
-      if(d.id!=null&&d.id!==msg.id) return;
-      done(); if(d.type==="error") rej(new Error(d.message)); else res(d); };
-    const onErr=e=>{ e.preventDefault&&e.preventDefault(); done(); rej({code:"worker",message:e.message||"Tråden kunde inte startas."}); };
-    TR.pending=x=>{ done(); rej(x); };
-    w.addEventListener("message",on); w.addEventListener("error",onErr);
-    if(w.inline) w.postMessage(msg); else w.postMessage(msg,msg.audio?[msg.audio.buffer]:[]);
-  });
-}
-async function trLoadModel(model,onProg){
-  if(TR.model===model&&TR.worker) return TR.device;
-  let r;
-  try{ r=await trCall({type:"load",model},onProg); }
-  catch(e){
-    if(!(e&&e.code==="worker")||(TR.worker&&TR.worker.inline)) throw e;
-    // Tråden fick inte starta här: kör på sidan i stället.
-    try{ TR.worker.terminate(); }catch(_){} TR.worker=trInline();
-    r=await trCall({type:"load",model},onProg);
-  }
-  TR.model=model; TR.device=r.device; return r.device;
-}
-/* Mono i ursprunglig takt → 16 kHz. Medelvärde över varje utdataprov (enkelt lågpassfilter). */
-function trResampler(rate){
-  const step=rate/TR_SR, w=Math.max(1,Math.floor(step)); let buf=new Float32Array(0), pos=0;
-  return x=>{
-    const nb=new Float32Array(buf.length+x.length); nb.set(buf); nb.set(x,buf.length); buf=nb;
-    const out=new Float32Array(Math.max(0,Math.ceil((buf.length-w-pos)/step)+1)); let k=0;
-    while(pos+w<=buf.length&&k<out.length){ const i0=Math.floor(pos); let s=0; for(let i=i0;i<i0+w;i++) s+=buf[i]; out[k++]=s/w; pos+=step; }
-    const drop=Math.min(buf.length,Math.floor(pos)); buf=buf.slice(drop); pos-=drop;
-    return out.subarray(0,k);
-  };
-}
-/* Tystaste 0,2 sekunderna mellan lo och hi (index i 16 kHz-prov). */
-function trQuietCut(buf,lo,hi){
-  const fr=320, win=10, nF=Math.floor((hi-lo)/fr), e=new Float32Array(nF);
-  for(let f=0;f<nF;f++){ let s=0; for(let i=lo+f*fr,j=i+fr;i<j;i++) s+=buf[i]*buf[i]; e[f]=s; }
-  let best=Infinity,at=hi,sum=0;
-  for(let f=0;f<nF;f++){ sum+=e[f]; if(f>=win) sum-=e[f-win]; if(f>=win-1&&sum<best){ best=sum; at=lo+(f-win/2+1)*fr; } }
-  return at;
-}
-const trRms=a=>{ let s=0; for(let i=0;i<a.length;i+=4) s+=a[i]*a[i]; return Math.sqrt(s/Math.max(1,Math.ceil(a.length/4))); };
-/* Whisper hittar ibland på text i musik och tystnad, ofta textningsreklam eller hälsningsfraser
-   som den sett i träningsdata. Sådana rader och upprepningar i följd tas bort. */
-const TR_JUNK=/^[\s.…♪*\-–]*$|^[\[(].*[\])]$|textning|undertext(er|ning)? (av|från)|tack för att (ni|du) (tittade|såg|lyssnade)|prenumerera/i;
-function trAccept(list,t){
-  if(!t||TR_JUNK.test(t)) return false;
-  const n=list.length; if(n>=2&&list[n-1].t===t&&list[n-2].t===t) return false;
-  return true;
-}
-function trChannels(nCh){
-  if(nCh<=2) return [...Array(nCh).keys()];
-  const map=$("audioMap").value;
-  if(map==="34") return [2,3].filter(c=>c<nCh);
-  if(map==="mix") return [...Array(nCh).keys()];
-  return [0,1];
-}
-const trMin=s=>{ s=Math.max(0,Math.round(s)); return `${Math.floor(s/60)}:${pad(s%60)}`; };
-function trSet(t,cls){ $("trStatus").textContent=t; $("trStatus").className=cls||"note"; }
-function trBusy(on){ $("trGo").disabled=on; $("trStop").hidden=!on; $("trProg").hidden=!on; $("trModel").disabled=on; $("trRange").disabled=on; if(!on) $("trBar").style.width="0"; }
-async function trGo(){
-  if(TR.run) return;
-  if(!S.file||!S.dur) return trSet("Öppna ett avsnitt först.","warn");
-  let a=0,b=S.dur;
-  if($("trRange").value==="io"){
-    if(S.inF==null||S.outF==null) return trSet("Sätt IN och UT först, eller välj Hela avsnittet.","warn");
-    a=S.inF/S.fps; b=(S.outF+1)/S.fps;
-  }
-  const run=TR.run={stopped:false,file:S.file,key:key()};
-  const modelKey=$("trModel").value, model=TR_MODELS[modelKey];
-  trBusy(true); trSet("Förbereder…");
-  let added=0, t0=0;
-  try{
-    const inp=new M.Input({source:new M.BlobSource(S.file),formats:M.ALL_FORMATS});
-    const at=await inp.getPrimaryAudioTrack();
-    if(!at) throw new Error("Filen saknar ljudspår.");
-    if(!(await at.canDecode())) throw new Error(`Webbläsaren kan inte avkoda filens ljud (${codecName(at.codec)}).`);
-    if(TR.model!==model||!TR.worker) trSet("Hämtar taligenkänningen…");
-    const dev=await trLoadModel(model,p=>{ if(!p.total) return; $("trBar").style.width=(100*p.loaded/p.total).toFixed(1)+"%";
-      trSet(`Hämtar modellen (bara första gången)… ${Math.round(p.loaded/1e6)} av ${Math.round(p.total/1e6)} MB`); });
-    if(run.stopped) throw {code:"cancelled"};
-    $("trBar").style.width="0";
-    trSet(`Transkriberar… (${dev==="webgpu"?"grafikkortet":"processorn"})`);
-    // Det som redan finns utanför det valda partiet behålls.
-    const keep=TR.segs.filter(s=>s.e<=a+0.05||s.s>=b-0.05), fresh=[];
-    const commit=()=>{ const segs=keep.concat(fresh).sort((x,y)=>x.s-y.s); trSave(run.key,segs); if(key()===run.key){ TR.segs=segs; trRender(); } };
-    let rs=null, buf=new Float32Array(TR_SR*45), n=0, bufT=null, tmp=new Float32Array(4096);
-    t0=performance.now();
-    const flush=async final=>{
-      while(n>=TR_SR*30||(final&&n>TR_SR*0.3)){
-        const cut=n>=TR_SR*30?trQuietCut(buf,TR_SR*20,Math.floor(TR_SR*29.5)):n;
-        const block=buf.slice(0,cut), bt=bufT;
-        if(trRms(block)>0.002){
-          const r=await trCall({type:"run",id:++TR.id,audio:block});
-          for(const c of r.chunks){
-            const t=(c.t||"").trim().replace(/\s+/g," "); if(!trAccept(fresh,t)) continue;
-            const s=bt+Math.max(0,c.s||0), e=bt+Math.min(cut/TR_SR,c.e!=null?c.e:cut/TR_SR);
-            fresh.push({s,e:Math.max(s,e),t});
-          }
-        }
-        buf.copyWithin(0,cut,n); n-=cut; bufT+=cut/TR_SR;
-        if(run.stopped) throw {code:"cancelled"};
-        const done=Math.min(1,(bufT-a)/(b-a)), el=(performance.now()-t0)/1000;
-        $("trBar").style.width=(100*done).toFixed(1)+"%";
-        trSet(`Transkriberar… ${trMin(bufT-a)} av ${trMin(b-a)}${done>0.02?` · ca ${trMin(el/done-el)} kvar`:""}`);
-        commit();
-      }
-    };
-    for await (const smp of new M.AudioSampleSink(at).samples(a,b)){
-      if(run.stopped){ smp.close(); break; }
-      const rate=smp.sampleRate, nf=smp.numberOfFrames, st=smp.timestamp;
-      const i0=Math.max(0,Math.round((a-st)*rate)), i1=Math.min(nf,Math.round((b-st)*rate));
-      if(i1<=i0){ smp.close(); continue; }
-      if(!rs){ rs=trResampler(rate); bufT=st+i0/rate; }
-      if(tmp.length<nf) tmp=new Float32Array(nf);
-      const chans=trChannels(smp.numberOfChannels), mono=new Float32Array(i1-i0);
-      for(const c of chans){ smp.copyTo(tmp,{planeIndex:c,format:"f32-planar"}); for(let i=i0;i<i1;i++) mono[i-i0]+=tmp[i]; }
-      smp.close();
-      if(chans.length>1) for(let i=0;i<mono.length;i++) mono[i]/=chans.length;
-      const out=rs(mono);
-      if(n+out.length>buf.length){ const nb=new Float32Array(Math.max(buf.length*2,n+out.length)); nb.set(buf.subarray(0,n)); buf=nb; }
-      buf.set(out,n); n+=out.length;
-      if(n>=TR_SR*30) await flush(false);
-    }
-    if(run.stopped) throw {code:"cancelled"};
-    if(bufT!=null) await flush(true);
-    added=fresh.length; commit();
-    const min=(performance.now()-t0)/60000;
-    trSet(added?`Klart: ${added} repliker på ${min<1?"under en minut":Math.round(min)+" min"}. Klicka på en rad för att gå dit. Kontrollera namn och ovanliga ord.`:"Klart, men inget tal hittades. Kontrollera ljudkanalerna under Inställningar.",added?"note":"warn");
-  }catch(e){
-    if(e&&e.code==="cancelled") trSet(TR.segs.length?"Avbrutet. Det som hann bli klart finns kvar.":"Avbrutet.","note");
-    else{
-      console.warn("Transkribering",e);
-      const msg=String((e&&e.message)||e);
-      const net=/fetch|network|load|import|module|Failed|CORS|Content Security|blocked/i.test(msg);
-      trSet(net?`Taligenkänningen kunde inte hämtas (${msg}). Den behöver nå cdn.jsdelivr.net och huggingface.co. Går det inte där du har Klippbordet öppet: öppna Klippbordet.html direkt i Chrome, transkribera där och ladda ner .srt, och läs sedan in den som undertextfil.`:"Transkriberingen avbröts: "+msg,"err");
-    }
-  }finally{ if(TR.run===run) TR.run=null; trBusy(false); }
-}
-function trStop(){
-  const run=TR.run; if(!run) return; run.stopped=true; trSet("Avbryter…");
-  // En tråd kan stoppas direkt; modellen laddas då om (från cachen) nästa gång.
-  if(TR.worker&&!TR.worker.inline){ try{ TR.worker.terminate(); }catch(_){} TR.worker=null; TR.model=null; TR.pending&&TR.pending({code:"cancelled"}); }
-}
-function trLines(){ return TR.segs.map(s=>`${srcTc(Math.round(s.s*S.fps))}  ${s.t}`).join("\n"); }
-function trSrt(){
-  const t=x=>{ const ms=Math.max(0,Math.round(x*1000)); return `${pad(Math.floor(ms/3600000))}:${pad(Math.floor(ms/60000)%60)}:${pad(Math.floor(ms/1000)%60)},${pad(ms%1000,3)}`; };
-  return TR.segs.map((s,k)=>`${k+1}\n${t(s.s)} --> ${t(Math.max(s.e,s.s+0.5))}\n${s.t}\n`).join("\n");
-}
-function trRender(){
-  const has=TR.segs.length>0; $("trOut").hidden=!has;
-  $("trUse").hidden=$("sugPanel").hidden;
-  if(!has){ $("trList").innerHTML=""; return; }
-  const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;");
-  $("trList").innerHTML=TR.segs.map((s,k)=>`<button class="trl" role="listitem" data-k="${k}"><span>${srcTc(Math.round(s.s*S.fps))}</span><b>${esc(s.t)}</b></button>`).join("");
-}
-function trSave(k,segs){ try{ if(!k) return; if(segs.length) localStorage.setItem(k+":transkript",JSON.stringify({segs})); else localStorage.removeItem(k+":transkript"); }catch(_){} }
-function trLoad(){
-  if(TR.run&&TR.run.key!==key()) trStop();
-  let d=null; try{ const k=key(); d=k&&JSON.parse(localStorage.getItem(k+":transkript")||"null"); }catch(_){}
-  TR.segs=d&&Array.isArray(d.segs)?d.segs:[]; $("trMsg").textContent="";
-  trSet(TR.segs.length?`${TR.segs.length} repliker sparade för den här filen.`:"Ljudkanaler väljs som under Inställningar. Tidkoderna är ungefärliga, och namn och ovanliga ord kan bli fel.");
-  trRender();
-}
-$("trGo").onclick=trGo; $("trStop").onclick=trStop;
-$("trList").onclick=e=>{ const b=e.target.closest(".trl"); if(!b) return; const s=TR.segs[+b.dataset.k]; if(!s||!S.dur) return; if(!vid.paused) vid.pause(); seekFrame(Math.round(s.s*S.fps)); };
-$("trCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(trLines()); $("trMsg").textContent="Kopierat."; }catch(_){ $("trMsg").textContent="Kunde inte kopiera. Markera texten i listan i stället."; } };
-$("trSrt").onclick=()=>{ const base=(S.file?S.file.name.replace(/\.[^.]+$/,""):"transkript"); saveBlob(new Blob([trSrt()],{type:"text/plain"}),base+".srt"); };
-$("trUse").onclick=()=>{ $("sugText").value=trLines(); $("sugPasteBox").open=true; $("sugPanel").scrollIntoView({behavior:"smooth",block:"start"}); $("trMsg").textContent="Texten ligger nu under ”Klistra in text i stället” i Föreslå frågor."; };
-$("trClear").onclick=()=>{ if(TR.run) return; if(!confirm("Ta bort transkriptionen för den här filen?")) return; TR.segs=[]; trSave(key(),[]); trLoad(); };
-$("startTc").addEventListener("change",trRender);
-SAMPLEP.then(()=>trRender());
 if(!window.VideoEncoder||!M){ setStatus("Den här webbläsaren saknar stöd för videokodning. Öppna filen i Chrome på datorn.","err"); }
 </script>
 </body>
