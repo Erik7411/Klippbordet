@@ -123,6 +123,9 @@ button.cut{color:var(--warn)}
 .seg .segmain b{font:600 12.5px var(--f-ui);grid-row:1/3;align-self:center;white-space:nowrap}
 .seg .segmain span{font:11px var(--f-tc);color:var(--muted);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .seg .x{min-height:28px;padding:3px 8px;font-size:12px}
+.seg.hasoff{grid-template-columns:auto minmax(0,1fr) auto}
+.seg .sync{grid-column:2/4;justify-self:start;color:var(--warn);border-color:var(--warn)}
+button.lock[aria-pressed="true"]{color:var(--warn);border-color:var(--warn)}
 .seg.gone .segmain b,.seg.gone .segmain span{text-decoration:line-through;color:var(--muted)}
 .seg.rem{grid-template-columns:auto minmax(0,1fr) auto;border-color:color-mix(in srgb,var(--out) 45%,var(--line))}
 .seg.rem .dot{width:10px;height:10px;border-radius:2px;margin:0 4px;background:repeating-linear-gradient(135deg,var(--out) 0 2px,transparent 2px 4px)}
@@ -185,6 +188,8 @@ button.cut{color:var(--warn)}
         <div class="tlbar">
           <h2 id="h-tl">Tidslinje</h2>
           <span class="note" id="waveNote"></span>
+          <button id="bLock" class="lock" aria-pressed="false" title="Lås upp för att kunna flytta ljudet mot bilden">🔒 Lås upp ljud</button>
+          <button id="bSync" disabled title="Synka ljudet i delen där spelhuvudet står">Synka här</button>
           <span class="modesw" role="group" aria-label="Visa"><button id="mSrc" title="Hela källan, borttagna delar överstrukna">Källa</button><button id="mRes" title="Resultatet: borttagna delar är dolda och bitarna sitter ihop">Resultat</button></span>
           <button id="zOut" title="Minus">−</button><button id="zIn" title="Plus">+</button>
           <button id="zFit">Hela</button><button id="zClip">Klippet</button>
@@ -194,7 +199,7 @@ button.cut{color:var(--warn)}
           <div class="label-row"><span id="tl0">00:00</span><span>hela filen</span><span id="tl1">--:--</span></div>
         </div>
         <div class="tlwrap" id="tlc" style="height:76px" aria-label="Tidslinje med spår"><canvas id="tlBase"></canvas><canvas id="tlOver"></canvas></div>
-        <div class="keys"><span><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+hjul zooma, sidledes hjul panorera</span><span>Dra i IN, UT och delningspunkter för att flytta dem</span><span>Klipp-spåret: klicka på ett klipp för att välja det, dra i kanterna för att korta eller förlänga</span><span>Resultat: dra i en röd skarv för att ta bort mer eller mindre</span></div>
+        <div class="keys"><span><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+hjul zooma, sidledes hjul panorera</span><span>Dra i IN, UT och delningspunkter för att flytta dem</span><span>Klipp-spåret: klicka på ett klipp för att välja det, dra i kanterna för att korta eller förlänga</span><span>Resultat: dra i en röd skarv för att ta bort mer eller mindre</span><span>Lås upp ljud: dra i ljudspåret, eller <kbd>Alt</kbd>+<kbd>←</kbd><kbd>→</kbd> en ruta, <kbd>Alt</kbd>+<kbd>Shift</kbd>+pil en sekund</span></div>
       </section>
 
       <section class="panel" aria-labelledby="h-bin">
@@ -3399,7 +3404,7 @@ const vid = $("vid");
 const S = {
   file:null, fps:25, startTcFrames:90000, totalFrames:0, dur:0,
   inF:null, outF:null, playingClip:false, blobs:new Map(),
-  clips:[], cuts:[], segOff:new Set(), removed:[], undo:[], ep:null, df:false, urls:{}, noExport:null
+  clips:[], cuts:[], segOff:new Set(), removed:[], undo:[], aOff:{}, aUnlocked:false, ep:null, df:false, urls:{}, noExport:null
 };
 
 /* ---------- tidkod ---------- */
@@ -3445,7 +3450,7 @@ let openSeq=0;
 async function openFile(file){
   if(!file) return;
   const seq=++openSeq;
-  vid.pause(); vid.removeAttribute("src"); vid.load(); S.dur=0; S.totalFrames=0; curF=0;
+  vid.pause(); vid.removeAttribute("src"); vid.load(); aud.pause(); aud.removeAttribute("src"); S.dur=0; S.totalFrames=0; curF=0;
   S.file=file; $("fname").textContent=file.name; $("drop").hidden=true;
   S.inF=S.outF=null; setStatus(""); $("bExport").disabled=true;
   S.noExport=null; $("convHint").hidden=true;
@@ -3484,7 +3489,7 @@ async function openFile(file){
   S.startTcFrames=tcToFrames($("startTc").value)??tcToFrames("01:00:00:00");
   $("fpsNote").textContent=`Bildfrekvens: ${S.fps} rutor/s${S.df?" (drop frame)":""} · starttidkod ${$("startTc").value} (${$("startTc").dataset.src==="fil"?"läst ur filen":"antagen, kontrollera"})`;
   loadStore(); suggestName(); renderAll(); blobRestore();
-  vid.src=setUrl("vid",file);
+  vid.src=setUrl("vid",file); aud.src=vid.src; setUnlocked(false);
 }
 vid.addEventListener("loadedmetadata",()=>{
   S.dur=vid.duration; S.totalFrames=Math.floor(S.dur*S.fps+1e-6);
@@ -3547,18 +3552,18 @@ function seekFrame(f,reveal=true){
 }
 function step(n){ if(!vid.paused) vid.pause(); seekFrame(resMode()?outToSrc(srcToOut(curF)+n):curF+n); }
 function togglePlay(){ if(!S.dur) return; S.playingClip=false; vid.paused?vid.play():vid.pause(); }
-vid.addEventListener("play",()=>{$("bPlay").textContent="Paus";tick()});
-vid.addEventListener("pause",()=>{$("bPlay").textContent="Spela"; curF=frameFromTime(vid.currentTime); updateUi()});
+vid.addEventListener("play",()=>{$("bPlay").textContent="Paus";tick();syncAud(true)});
+vid.addEventListener("pause",()=>{$("bPlay").textContent="Spela"; curF=frameFromTime(vid.currentTime); aud.pause(); updateUi()});
 function tick(){
   const cb=(now,meta)=>{
     if(vid.paused) return;
     curF=Math.round(meta.mediaTime*S.fps);
     if(skipRemoved()) return vid.requestVideoFrameCallback(cb);
     if(S.playingClip && S.outF!=null && curF>=S.outF){ vid.pause(); S.playingClip=false; seekFrame(S.outF); return; }
-    updateUi(); vid.requestVideoFrameCallback(cb);
+    updateUi(); syncAud(); vid.requestVideoFrameCallback(cb);
   };
   if(vid.requestVideoFrameCallback) vid.requestVideoFrameCallback(cb);
-  else { const loop=()=>{ if(vid.paused) return; curF=frameFromTime(vid.currentTime); if(skipRemoved()) return requestAnimationFrame(loop); if(S.playingClip&&S.outF!=null&&curF>=S.outF){vid.pause();S.playingClip=false;seekFrame(S.outF);return} updateUi(); requestAnimationFrame(loop)}; requestAnimationFrame(loop); }
+  else { const loop=()=>{ if(vid.paused) return; curF=frameFromTime(vid.currentTime); if(skipRemoved()) return requestAnimationFrame(loop); if(S.playingClip&&S.outF!=null&&curF>=S.outF){vid.pause();S.playingClip=false;seekFrame(S.outF);return} updateUi(); syncAud(); requestAnimationFrame(loop)}; requestAnimationFrame(loop); }
 }
 /* Under uppspelning: står spelhuvudet i en borttagen del hoppar det till rutan efter. */
 function skipRemoved(){
@@ -3718,8 +3723,10 @@ function tlDrawBase(){
     if(!TL.peaks||!TL.peaks[c]) continue;
     const P=TL.peaks[c], r=TL.peakRate; ctx.fillStyle=C.accent;
     for(let x=G;x<W;x++){
-      const b0=Math.max(0,Math.floor(xt(x)*r)), b1=Math.min(b0+maxB,Math.max(b0+1,Math.floor(xt(x+1)*r))); // högst en pixels bredd, även över en skarv
-      if(b0>=TL.peakEnd||b0>=P.length) break;
+      const tt=xt(x), sh=offAt(Math.floor(tt*S.fps+1e-6))/S.fps;
+      const b0=Math.max(0,Math.floor((tt-sh)*r)), b1=Math.min(b0+maxB,Math.max(b0+1,Math.floor((xt(x+1)-sh)*r))); // högst en pixels bredd, även över en skarv
+      if(tt-sh<0) continue;
+      if(b0>=TL.peakEnd||b0>=P.length) continue;
       let m=0; for(let bb=b0;bb<b1&&bb<P.length;bb++) if(P[bb]>m) m=P[bb];
       const db=m>0?1+20*Math.log10(m)/48:0; // 0 dBFS = fullt spår, −48 dBFS = noll
       if(db>0){ const hh=Math.max(0.5,Math.min(1,db)*half); ctx.fillRect(x,mid-hh,1,hh*2); }
@@ -3754,6 +3761,18 @@ function tlDrawOver(){
         ctx.fillStyle=on?C["accent-ink"]:C.fg; ctx.fillText(c.name.replace(/\.mp4$/i,""),lx,ly+lh/2+.5); ctx.restore(); }
     }
     ctx.restore(); }
+  // Ljudspåren: upplåst ljud har gul ram; förskjutna delar får en gul markering och etikett.
+  if(TL.ch){ const ay=RULER+KH+VH, ah=TL.h-ay;
+    if(S.aUnlocked){ ctx.strokeStyle=C.warn; ctx.lineWidth=2; ctx.setLineDash([6,4]); ctx.strokeRect(G+1,ay+1,TL.w-G-2,ah-2); ctx.setLineDash([]); }
+    const bounds=[0,...S.cuts,S.totalFrames];
+    for(let i=0;i<bounds.length-1;i++){ const o=S.aOff[bounds[i]]||0;
+      const x0=tx(bounds[i]/S.fps), x1=tx(bounds[i+1]/S.fps);
+      if(i>0&&x0>=G&&x0<=TL.w){ ctx.fillStyle=C.warn; ctx.fillRect(Math.round(x0)-1,ay,2,ah); }
+      if(!o||x1<G||x0>TL.w) continue;
+      ctx.fillStyle=C.warn; ctx.globalAlpha=.25; ctx.fillRect(Math.max(G,x0),ay,Math.min(TL.w,x1)-Math.max(G,x0),ah); ctx.globalAlpha=1;
+      const lbl="♪ "+fmtOff(o), w=ctx.measureText(lbl).width+8, lx=Math.max(G+2,x0+2);
+      ctx.fillStyle=C.warn; ctx.fillRect(lx,ay+2,w,13); ctx.fillStyle=C.bg; ctx.fillText(lbl,lx+4,ay+8.5); }
+  }
   // Resultatvyn: en röd skarv där något tagits bort.
   if(resMode()) S.removed.forEach(rg=>{ const xs=tx(rg.inF/S.fps); if(xs<G-30||xs>TL.w+30) return;
     ctx.fillStyle=C.out; ctx.fillRect(Math.round(xs)-1,RULER,2,TL.h-RULER);
@@ -3852,7 +3871,9 @@ function remEdgeAt(x){
     else { if(Math.abs(x-tx(rg.inF/S.fps))<=6) return {rem:i,edge:"a"}; if(Math.abs(x-tx((rg.outF+1)/S.fps))<=6) return {rem:i,edge:"b"}; } }
   return null;
 }
+const inAudio=y=>TL.ch>0&&y>=RULER+KH+VH;
 function nearMark(x,y){
+  if(S.aUnlocked&&inAudio(y)) return {aud:segStartOf(Math.floor(xt(x)*S.fps+1e-6))};
   if(inLane(y)){
     for(const c of laneOrder()){ if(Math.abs(x-tx(c.inF/S.fps))<=6) return {clip:c,edge:"in"}; if(Math.abs(x-tx((c.outF+1)/S.fps))<=6) return {clip:c,edge:"out"}; }
     for(const c of laneOrder()){ if(x>=tx(c.inF/S.fps)&&x<=tx((c.outF+1)/S.fps)) return {pick:c}; }
@@ -3873,6 +3894,10 @@ function tlMove(x){
     const a=S.removed.slice(); a[i]=rg; S.removed=a; tlDirty(); remChanged();
     seekFrame(d.edge==="a"?Math.max(0,rg.inF-1):Math.min(S.totalFrames-1,rg.outF+1),false);
   }
+  else if(tlDrag&&tlDrag.aud!=null){
+    const d=tlDrag, o=d.orig+Math.round((x-d.x0)/d.ppf); setAOff(d.aud,o); tlDirty(); tlDrawOver();
+    setStatus(`Ljudet i ${S.cuts.length?"del "+(S.cuts.filter(c=>c<=d.aud).length+1):"hela filen"}: ${fmtOff(o)}. Släpp för att behålla.`);
+  }
   else if(tlDrag&&tlDrag.clip){
     const c=tlDrag.clip;
     if(tlDrag.edge==="in") trimClip(c,Math.max(0,Math.min(c.outF,f)),c.outF);
@@ -3880,7 +3905,10 @@ function tlMove(x){
     S.inF=c.inF; S.outF=c.outF; seekFrame(tlDrag.edge==="in"?c.inF:c.outF,false);
   }
   else if(tlDrag&&tlDrag.cut!=null){ const i=tlDrag.cut, lo=(S.cuts[i-1]??0)+1, hi=(S.cuts[i+1]??S.totalFrames)-1;
-    S.cuts[i]=Math.max(lo,Math.min(hi,f)); seekFrame(S.cuts[i],false); renderSegs(); }
+    const old=S.cuts[i]; S.cuts[i]=Math.max(lo,Math.min(hi,f));
+    if(old!==S.cuts[i]){ for(const m of [S.aOff]) if(m[old]!==undefined){ m[S.cuts[i]]=m[old]; delete m[old]; }
+      if(S.segOff.has(old)){ S.segOff.delete(old); S.segOff.add(S.cuts[i]); } tlDirty(); }
+    seekFrame(S.cuts[i],false); renderSegs(); }
   else seekFrame(Math.floor(xt(x)*S.fps),false);
 }
 tlEl.addEventListener("pointerdown",e=>{
@@ -3892,11 +3920,12 @@ tlEl.addEventListener("pointerdown",e=>{
   tlEl.setPointerCapture(e.pointerId); tlDrag=h||"scrub";
   if(h&&h.rem!=null){ S.undo.push(S.removed.map(r=>({...r}))); tlDrag={...h,x0:x,orig:{...S.removed[h.rem]},ppf:(TL.w-G)/(TL.view.span*S.fps)}; return; }
   if(h&&h.clip){ if(REC.clip!==h.clip) loadClip(h.clip); tlDrag={...h,orig:JSON.stringify(clipRanges(h.clip))}; return; }
+  if(h&&h.aud!=null){ tlDrag={...h,x0:x,orig:S.aOff[h.aud]||0,ppf:(TL.w-G)/(TL.view.span*S.fps)}; return; }
   tlMove(x);
 });
 tlEl.addEventListener("pointermove",e=>{ const x=tlX(e); if(tlDrag) return tlMove(x);
-  const h=x>=G?nearMark(x,tlY(e)):null; tlEl.style.cursor=h&&h.pick?"pointer":h?"ew-resize":inLane(tlY(e))?"default":"pointer";
-  tlEl.title=h&&h.clip?"Dra för att korta eller förlänga klippet":h&&h.pick?h.pick.name:h&&h.rem!=null?(h.edge==="a"?"Dra: ändra slutet på biten före":"Dra: ändra början på biten efter"):""; });
+  const h=x>=G?nearMark(x,tlY(e)):null; tlEl.style.cursor=h&&h.aud!=null?"grab":h&&h.pick?"pointer":h?"ew-resize":inLane(tlY(e))?"default":"pointer";
+  tlEl.title=h&&h.clip?"Dra för att korta eller förlänga klippet":h&&h.pick?h.pick.name:h&&h.rem!=null?(h.edge==="a"?"Dra: ändra slutet på biten före":"Dra: ändra början på biten efter"):h&&h.aud!=null?"Dra för att flytta ljudet i den här delen":""; });
 const tlUp=()=>{
   const d=tlDrag; tlDrag=null; if(!d||d==="scrub") return;
   if(d.rem!=null){
@@ -3904,6 +3933,8 @@ const tlUp=()=>{
     const changed=JSON.stringify(S.removed)!==JSON.stringify(S.undo[S.undo.length-1]);
     if(!changed) S.undo.pop(); else setStatus(`Borttaget ändrat. Kvar: ${(rangesLen(keptRanges(0,S.totalFrames-1))/S.fps).toFixed(2)} s. Ångra med Ctrl/⌘+Z.`);
     remChanged(); tlRemap();
+  } else if(d.aud!=null){
+    audioChanged();
   } else if(d.clip){
     const c=d.clip;
     if(JSON.stringify(clipRanges(c))!==d.orig){ delete c.thumb; thumbFailed.delete(c.name); renderClips();
@@ -3919,6 +3950,7 @@ tlEl.addEventListener("wheel",e=>{
 },{passive:false});
 $("zIn").onclick=()=>tlZoom(0.5); $("zOut").onclick=()=>tlZoom(2);
 $("zFit").onclick=()=>tlSetView(0,dispDur()); $("zClip").onclick=tlFitClip;
+$("bLock").onclick=()=>setUnlocked(!S.aUnlocked); $("bSync").onclick=()=>syncAt(curF);
 $("mSrc").onclick=()=>tlSetMode("src"); $("mRes").onclick=()=>tlSetMode("res");
 $("mSrc").setAttribute("aria-pressed",TL.mode==="src"); $("mRes").setAttribute("aria-pressed",TL.mode==="res");
 
@@ -3930,7 +3962,8 @@ const clipRanges=c=>c.ranges&&c.ranges.length?c.ranges:[{inF:c.inF,outF:c.outF}]
 const effRanges=c=>clipRanges(c).flatMap(r=>keptRanges(r.inF,r.outF));
 const recLen=c=>effRanges(c).reduce((n,r)=>n+r.outF-r.inF+1,0);
 /* Exporterad fil som fortfarande stämmer med klippet (och med det som är borttaget). */
-const clipFresh=c=>S.blobs.has(c.name)&&(c.expSig??JSON.stringify(clipRanges(c)))===JSON.stringify(effRanges(c));
+const clipSig=c=>{ const v=effRanges(c), a=audioPieces(v).filter(p=>p.off); return a.length?JSON.stringify({v,a}):JSON.stringify(v); };
+const clipFresh=c=>S.blobs.has(c.name)&&(c.expSig??JSON.stringify(clipRanges(c)))===clipSig(c);
 function recShow(clip){ REC.clip=clip; renderClips(); }
 function clearRec(){ REC.clip=null; }
 function loadClip(c){ REC.clip=c; S.inF=c.inF; S.outF=c.outF; $("freeze").value=c.freeze||0; $("outName").value=c.name; checkName(); seekFrame(c.inF); saveStore(); renderClips(); }
@@ -3967,6 +4000,7 @@ function updateUi(){
   $("bSplitClip").disabled=!inside;
   $("bSplitClip").title=!c?"Välj först ett klipp i bin":inside?`Delar ${c.name} vid ${srcTc(curF)}`:"Spelhuvudet måste stå inne i det valda klippet";
   $("bCut").disabled=!S.dur;
+  { const o=offAt(curF); $("bSync").disabled=!o; $("bSync").textContent=o?`Synka här (${fmtOff(o)})`:"Synka här"; }
 }
 function setIn(){ if(!S.dur) return; S.inF=curF; if(S.outF!=null&&S.outF<S.inF) S.outF=null; updateUi(); saveStore(); }
 function setOut(){ if(!S.dur) return; S.outF=curF; if(S.inF!=null&&S.inF>S.outF) S.inF=null; updateUi(); saveStore(); }
@@ -4161,6 +4195,51 @@ function exportAll(){
   recShow(c); saveStore(); runExport([c]);
 }
 
+/* ---------- ljud och bild ----------
+   Ljudet kan förskjutas mot bilden per del (delarna mellan delningspunkterna). S.aOff[delens första ruta] = förskjutning i rutor:
+   positiv = ljudet senare, negativ = ljudet tidigare. Förskjutet ljud hämtas från källan utanför delen om det behövs. */
+function segStartOf(f){ let st=0; for(const c of S.cuts){ if(c<=f) st=c; else break; } return st; }
+function segEndOf(f){ for(const c of S.cuts) if(c>f) return c-1; return S.totalFrames-1; }
+const offAt=f=>S.aOff[segStartOf(f)]||0;
+const hasAOff=()=>Object.values(S.aOff).some(v=>v);
+/* Delar bitarna vid delningspunkterna och anger ljudets förskjutning för varje del. */
+function audioPieces(ranges){
+  const out=[];
+  for(const r of ranges){ let a=r.inF;
+    for(const c of S.cuts){ if(c>a&&c<=r.outF){ out.push({inF:a,outF:c-1,off:offAt(a)}); a=c; } }
+    out.push({inF:a,outF:r.outF,off:offAt(a)}); }
+  return out;
+}
+const fmtOff=o=>(o>0?"+":o<0?"−":"±")+(Math.abs(o)/S.fps).toFixed(2)+" s";
+function setAOff(st,o){ if(o) S.aOff[st]=o; else delete S.aOff[st]; }
+function nudgeAudio(n){
+  if(!S.dur) return;
+  if(!S.aUnlocked) return setStatus("Lås upp ljudet först (knappen Lås upp ljud vid tidslinjen).","warn");
+  const st=segStartOf(curF); setAOff(st,(S.aOff[st]||0)+n); audioChanged();
+  setStatus(`Ljudet i ${S.cuts.length?"del "+(S.cuts.filter(c=>c<=curF).length+1):"hela filen"}: ${fmtOff(S.aOff[st]||0)}.`);
+}
+function syncAt(f){
+  const st=segStartOf(f); if(!S.aOff[st]) return setStatus("Ljudet är redan i synk här.");
+  setAOff(st,0); audioChanged(); setStatus(`Ljudet synkat igen i ${S.cuts.length?"del "+(S.cuts.filter(c=>c<=f).length+1):"hela filen"}.`);
+}
+function syncAll(){ if(!hasAOff()) return; S.aOff={}; audioChanged(); setStatus("Allt ljud är synkat igen."); }
+function setUnlocked(on){
+  S.aUnlocked=on; const b=$("bLock"); b.setAttribute("aria-pressed",on); b.textContent=on?"🔓 Ljud upplåst":"🔒 Lås upp ljud";
+  b.title=on?"Dra i ljudspåret för att flytta ljudet i delen. Alt+←/→ flyttar en ruta. Klicka för att låsa.":"Lås upp för att kunna flytta ljudet mot bilden";
+  tlEl.classList.toggle("unlocked",on); tlDrawOver(); updateUi();
+}
+function audioChanged(){ saveStore(); tlDirty(); tlDrawOver(); renderSegs(); renderClips(); updateUi(); syncAud(true); }
+/* Förhandsvisning: när något ljud är förskjutet spelas ljudet från ett eget ljudelement och videon tystas. */
+const aud=new Audio(); aud.preload="auto";
+function syncAud(force){
+  const on=hasAOff(); vid.muted=on;
+  if(!on||vid.paused||!S.dur){ if(!aud.paused) aud.pause(); return; }
+  const t=(curF-offAt(curF))/S.fps;
+  if(t<0||t>=S.dur){ if(!aud.paused) aud.pause(); return; }
+  if(force||Math.abs(aud.currentTime-t)>0.08) aud.currentTime=t;
+  if(aud.paused) aud.play().catch(()=>{});
+}
+
 /* Ändrar klippets början och slut till a och b. Bitar utanför tas bort; ny längd läggs till i kanterna. */
 function trimClip(c,a,b){
   if(b<a) return false;
@@ -4235,16 +4314,17 @@ async function encodeClip(clip,onProg){
     if(aSrc){
       onProg(0.82,"Kodar ljud…");
       const aSink=new M.AudioSampleSink(at);
-      let rate=48000, ch=2, outPos=0, shift=null; // i ljudrutor; shift i sekunder; ch = kanaler i exporten (högst 2)
+      let rate=await at.getSampleRate(), ch=Math.min(2,await at.getNumberOfChannels()), outPos=0, shift=null; // i ljudrutor; shift i sekunder; ch = kanaler i exporten (högst 2)
       const getShift=async()=>shift??=(await measureAudioDelay(aCodec,rate,ch))/rate;
       const map=$("audioMap").value;
       // Tystnad från outPos fram till ljudruta end (fyller glapp, så att ljud och bild håller takten).
       const silence=async end=>{ while(outPos<end){ const len=Math.min(4096,end-outPos);
         const as=new M.AudioSample({data:new Float32Array(len*ch),format:"f32-planar",numberOfChannels:ch,sampleRate:rate,timestamp:outPos/rate-await getShift()}); await aSrc.add(as); as.close(); outPos+=len; } };
       let outBase=0; // sekunder i exporten där biten börjar
-      for(const rg of ranges){
-      const t0=rg.inF/fps, t1=(rg.outF+1)/fps;
-      for await (const s of aSink.samples(Math.max(0,t0-0.1), t1)){
+      // Ljudet följer bilden, men varje del kan vara förskjuten: ljudet till ruta f hämtas från f − förskjutning.
+      for(const rg of audioPieces(ranges)){
+      const t0=(rg.inF-rg.off)/fps, t1=(rg.outF+1-rg.off)/fps;
+      if(t1>0&&t0<S.dur) for await (const s of aSink.samples(Math.max(0,t0-0.1), t1)){
         if(EXP.abort){ s.close(); chk(); }
         rate=s.sampleRate; const srcCh=s.numberOfChannels; ch=Math.min(2,srcCh);
         const sStart=s.timestamp, n=s.numberOfFrames;
@@ -4296,7 +4376,7 @@ async function runExport(list){
   try{
     for(let i=0;i<list.length;i++){
       const c=list[i], head=list.length>1?`${i+1} av ${list.length} · ${c.name} · `:`${c.name} · `;
-      const sig=JSON.stringify(effRanges(c));
+      const sig=clipSig(c);
       const r=await encodeClip(c,(frac,txt)=>{ $("progBar").style.width=(100*(i+frac)/list.length)+"%"; setStatus(head+txt); });
       // Klippet kan ha tagits bort eller delats medan det kodades.
       if(!S.clips.includes(c)) continue;
@@ -4364,6 +4444,7 @@ function splitClip(){
   const a=mkClip(n1,ra,0); a.inTc=srcTc(a.inF); a.outTc=srcTc(a.outF);
   const b=mkClip(n2,rb,c.freeze||0); b.inTc=srcTc(b.inF); b.outTc=srcTc(b.outF);
   S.clips.splice(i,1,a,b);
+  if(!S.cuts.includes(f)){ const st=segStartOf(f); if(S.aOff[st]) S.aOff[f]=S.aOff[st]; S.cuts.push(f); S.cuts.sort((x,y)=>x-y); renderSegs(); }
   if(S.blobs.has(c.name)){ S.blobs.delete(c.name); blobDel(c.name); }
   REC.clip=b; S.inF=b.inF; S.outF=b.outF; $("freeze").value=b.freeze; $("outName").value=b.name; checkName();
   saveStore(); renderClips(); updateUi();
@@ -4381,15 +4462,16 @@ function addCut(){
   if(!S.dur) return; const f=curF;
   if(f<=0||f>=S.totalFrames) return setStatus("En delningspunkt kan inte ligga på filens första ruta.","warn");
   if(S.cuts.includes(f)) return setStatus(`Det finns redan en delningspunkt vid ${srcTc(f)}.`,"warn");
+  { const st=segStartOf(f); if(S.aOff[st]) S.aOff[f]=S.aOff[st]; } // båda halvorna behåller ljudets förskjutning
   S.cuts.push(f); S.cuts.sort((x,y)=>x-y);
   saveStore(); renderSegs(); tlDrawOver();
   setStatus(`Delningspunkt vid ${srcTc(f)}. Filen har nu ${S.cuts.length+1} delar.`);
 }
-function removeCut(f){ S.cuts=S.cuts.filter(x=>x!==f); S.segOff.delete(f); saveStore(); renderSegs(); tlDrawOver(); }
+function removeCut(f){ S.cuts=S.cuts.filter(x=>x!==f); S.segOff.delete(f); const had=!!S.aOff[f]; delete S.aOff[f]; saveStore(); renderSegs(); tlDrawOver(); if(had) audioChanged(); }
 function clearCuts(){
   if(!S.cuts.length) return;
   if(!confirm(`Ta bort alla ${S.cuts.length} delningspunkter?`)) return;
-  S.cuts=[]; S.segOff.clear(); saveStore(); renderSegs(); tlDrawOver();
+  S.cuts=[]; S.segOff.clear(); const a0=S.aOff[0]; S.aOff={}; setAOff(0,a0||0); saveStore(); renderSegs(); tlDrawOver(); audioChanged();
 }
 function selSegs(){ return segments().filter(g=>!S.segOff.has(g.inF)); }
 function renderSegs(){
@@ -4405,6 +4487,9 @@ function renderSegs(){
     const d=document.createElement("div"); d.className="seg"+(S.inF===g.inF&&S.outF===g.outF?" sel":"")+(k?"":" gone");
     d.innerHTML=`<input type="checkbox" aria-label="Exportera del ${g.no}"><button class="segmain" title="Lägg delen som IN och UT (tryck sedan Delete för att ta bort den)"><b>Del ${g.no}</b><span>${srcTc(g.inF)} → ${srcTc(g.outF)}</span><span>${!k?"borttagen":k<n?`${(k/S.fps).toFixed(2)} s kvar av ${(n/S.fps).toFixed(2)} s`:(n/S.fps).toFixed(2)+" s"}</span></button>`+
       (g.inF>0?`<button class="x" title="Ta bort delningspunkten vid ${srcTc(g.inF)} (slår ihop med delen före)" aria-label="Ta bort delningspunkten före del ${g.no}">✕</button>`:'<span></span>');
+    const ao=S.aOff[g.inF]||0;
+    if(ao){ const sy=document.createElement("button"); sy.className="x sync"; sy.textContent=`♪ ${fmtOff(ao)} · Synka`; sy.title="Synka ljudet i den här delen igen";
+      sy.onclick=()=>syncAt(g.inF); d.classList.add("hasoff"); d.appendChild(sy); }
     const cb=d.querySelector("input"); cb.checked=on;
     cb.onchange=()=>{ if(cb.checked) S.segOff.delete(g.inF); else S.segOff.add(g.inF); saveStore(); renderSegs(); };
     d.querySelector(".segmain").onclick=()=>{ if(!vid.paused) vid.pause(); clearRec(); S.inF=g.inF; S.outF=g.outF; seekFrame(g.inF); saveStore(); renderClips(); renderSegs(); updateUi(); };
@@ -4449,11 +4534,12 @@ function saveStill(){
 
 /* ---------- lagring per fil ---------- */
 const key=()=>S.file?"klippbordet:"+S.file.name+":"+S.file.size:null;
-function saveStore(){ try{ if(key()) localStorage.setItem(key(),JSON.stringify({clips:S.clips,inF:S.inF,outF:S.outF,cuts:S.cuts,segOff:[...S.segOff],removed:S.removed})); localStorage.setItem("klippbordet:prefix2",$("prefix").value); }catch(_){} }
+function saveStore(){ try{ if(key()) localStorage.setItem(key(),JSON.stringify({clips:S.clips,inF:S.inF,outF:S.outF,cuts:S.cuts,segOff:[...S.segOff],removed:S.removed,aOff:S.aOff})); localStorage.setItem("klippbordet:prefix2",$("prefix").value); }catch(_){} }
 function loadStore(){
-  S.clips=[]; S.cuts=[]; S.segOff=new Set(); S.removed=[]; S.undo=[];
+  S.clips=[]; S.cuts=[]; S.segOff=new Set(); S.removed=[]; S.undo=[]; S.aOff={};
   try{ const d=JSON.parse(localStorage.getItem(key())||"null"); if(d){ S.clips=d.clips||[]; S.inF=d.inF??null; S.outF=d.outF??null;
     S.cuts=Array.isArray(d.cuts)?d.cuts.filter(Number.isInteger).sort((a,b)=>a-b):[]; S.segOff=new Set(Array.isArray(d.segOff)?d.segOff:[]);
+    if(d.aOff&&typeof d.aOff==="object") for(const [k,v] of Object.entries(d.aOff)) if(Number.isInteger(+k)&&Number.isInteger(v)&&v) S.aOff[+k]=v;
     S.removed=Array.isArray(d.removed)?mergeRanges(d.removed.filter(r=>r&&Number.isInteger(r.inF)&&Number.isInteger(r.outF))):[]; } }catch(_){}
 }
 try{ const p=localStorage.getItem("klippbordet:prefix2"); if(p) $("prefix").value=p; }catch(_){}
@@ -4557,6 +4643,7 @@ $("bAutoName").onclick=()=>{ $("outName").value=""; suggestName(); $("outName").
 document.addEventListener("keydown",e=>{
   if(e.target.closest("input,textarea,select")) return;
   if((e.metaKey||e.ctrlKey)&&!e.altKey&&!e.shiftKey&&(e.key==="z"||e.key==="Z")){ e.preventDefault(); undoRemove(); return; }
+  if(e.altKey&&!e.metaKey&&!e.ctrlKey&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){ e.preventDefault(); const n=e.shiftKey?fpsInt():1; nudgeAudio(e.key==="ArrowLeft"?-n:n); return; }
   if(e.metaKey||e.ctrlKey||e.altKey) return;
   const k=e.key;
   if(k==="Delete"||k==="Backspace"){ e.preventDefault(); removeMarked(); return; }
