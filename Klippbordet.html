@@ -127,6 +127,10 @@ button.cut{color:var(--warn)}
 .seg.rem{grid-template-columns:auto minmax(0,1fr) auto;border-color:color-mix(in srgb,var(--out) 45%,var(--line))}
 .seg.rem .dot{width:10px;height:10px;border-radius:2px;margin:0 4px;background:repeating-linear-gradient(135deg,var(--out) 0 2px,transparent 2px 4px)}
 .tlbar .row button{min-height:30px;padding:4px 9px;font-size:12px}
+.modesw{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.modesw button{border:0;border-radius:0;min-height:28px;padding:3px 10px;font-size:12px;background:var(--raise);color:var(--muted)}
+.modesw button+button{border-left:1px solid var(--line)}
+.modesw button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 </head>
@@ -181,6 +185,7 @@ button.cut{color:var(--warn)}
         <div class="tlbar">
           <h2 id="h-tl">Tidslinje</h2>
           <span class="note" id="waveNote"></span>
+          <span class="modesw" role="group" aria-label="Visa"><button id="mSrc" title="Hela källan, borttagna delar överstrukna">Källa</button><button id="mRes" title="Resultatet: borttagna delar är dolda och bitarna sitter ihop">Resultat</button></span>
           <button id="zOut" title="Minus">−</button><button id="zIn" title="Plus">+</button>
           <button id="zFit">Hela</button><button id="zClip">Klippet</button>
         </div>
@@ -189,7 +194,7 @@ button.cut{color:var(--warn)}
           <div class="label-row"><span id="tl0">00:00</span><span>hela filen</span><span id="tl1">--:--</span></div>
         </div>
         <div class="tlwrap" id="tlc" style="height:76px" aria-label="Tidslinje med spår"><canvas id="tlBase"></canvas><canvas id="tlOver"></canvas></div>
-        <div class="keys"><span><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+hjul zooma, sidledes hjul panorera</span><span>Dra i IN, UT och delningspunkter på tidslinjen för att flytta dem</span></div>
+        <div class="keys"><span><kbd>Ctrl</kbd>/<kbd>⌘</kbd>+hjul zooma, sidledes hjul panorera</span><span>Dra i IN, UT och delningspunkter för att flytta dem</span><span>Klipp-spåret: klicka på ett klipp för att välja det, dra i kanterna för att korta eller förlänga</span><span>Resultat: dra i en röd skarv för att ta bort mer eller mindre</span></div>
       </section>
 
       <section class="panel" aria-labelledby="h-bin">
@@ -3483,7 +3488,7 @@ async function openFile(file){
 }
 vid.addEventListener("loadedmetadata",()=>{
   S.dur=vid.duration; S.totalFrames=Math.floor(S.dur*S.fps+1e-6);
-  $("tl1").textContent=fmtMin(S.dur); TL.view={start:0,span:S.dur}; seekFrame(0); $("bExport").disabled=true; updateUi(); renderSegs(); renderRemoved(); tlSetup();
+  $("tl1").textContent=fmtMin(S.dur); TL.view={start:0,span:dispDur()}; seekFrame(0); $("bExport").disabled=true; updateUi(); renderSegs(); renderRemoved(); tlSetup();
 });
 vid.addEventListener("error",()=>{ if(!vid.getAttribute("src")) return; if(S.noExport) return showNoExport();
   setStatus("Webbläsaren kan inte spela upp filen. Klippbordet klarar MP4, MOV, MKV och WebM med H.264, VP9 eller AV1.","err"); showConvHint(); });
@@ -3540,7 +3545,7 @@ function seekFrame(f,reveal=true){
   f=Math.max(0,Math.min(S.totalFrames-1,f)); curF=f;
   vid.currentTime=(f+0.25)/S.fps; if(reveal) tlReveal(f/S.fps); updateUi();
 }
-function step(n){ if(!vid.paused) vid.pause(); seekFrame(curF+n); }
+function step(n){ if(!vid.paused) vid.pause(); seekFrame(resMode()?outToSrc(srcToOut(curF)+n):curF+n); }
 function togglePlay(){ if(!S.dur) return; S.playingClip=false; vid.paused?vid.play():vid.pause(); }
 vid.addEventListener("play",()=>{$("bPlay").textContent="Paus";tick()});
 vid.addEventListener("pause",()=>{$("bPlay").textContent="Spela"; curF=frameFromTime(vid.currentTime); updateUi()});
@@ -3581,35 +3586,83 @@ bindLine($("tl"),x=>Math.round(x*(S.totalFrames-1)));
    tlOver (IN/UT och spelhuvud) ritas vid varje uppdatering. */
 const TL={view:{start:0,span:1},seq:0,input:null,sink:null,binSink:null,thumbs:new Map(),keys:[],want:[],busy:false,
   peaks:null,peakRate:100,peakEnd:0,ch:0,col:{},w:0,h:0,dpr:1,dirty:false};
-const G=46, RULER=32, VH=54, AH=30, MAXCH=8, FONT_TC='"Martian Mono",ui-monospace,Menlo,Consolas,monospace';
+const G=46, RULER=32, KH=22, VH=54, AH=30, MAXCH=8, FONT_TC='"Martian Mono",ui-monospace,Menlo,Consolas,monospace';
 const tlEl=$("tlc"), cBase=$("tlBase"), cOver=$("tlOver");
-function tlColors(){ const cs=getComputedStyle(document.documentElement); for(const k of ["bg","panel","raise","line","fg","muted","accent","in","out","warn"]) TL.col[k]=cs.getPropertyValue("--"+k).trim(); }
+function tlColors(){ const cs=getComputedStyle(document.documentElement); for(const k of ["bg","panel","raise","line","fg","muted","accent","accent-ink","in","out","warn"]) TL.col[k]=cs.getPropertyValue("--"+k).trim(); }
 tlColors();
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{ tlColors(); tlDirty(); tlDrawOver(); });
 function tlResize(){
-  const w=tlEl.clientWidth, h=RULER+VH+Math.min(TL.ch,MAXCH)*AH;
+  const w=tlEl.clientWidth, h=RULER+KH+VH+Math.min(TL.ch,MAXCH)*AH;
   tlEl.style.height=h+"px";
   const dpr=window.devicePixelRatio||1; TL.w=w; TL.h=h; TL.dpr=dpr;
   for(const c of [cBase,cOver]){ c.width=Math.max(1,Math.round(w*dpr)); c.height=Math.max(1,Math.round(h*dpr)); }
   tlDirty(); tlDrawOver();
 }
 new ResizeObserver(()=>{ if(tlEl.clientWidth!==TL.w) tlResize(); }).observe(tlEl);
-const tx=t=>G+(t-TL.view.start)/TL.view.span*(TL.w-G);
-const xt=x=>TL.view.start+(x-G)/(TL.w-G)*TL.view.span;
+/* Två vyer: "src" visar källan som den är, med borttagna delar överstrukna.
+   "res" visar resultatet: borttagna delar är dolda och bitarna sitter ihop.
+   Vyns tid (d) är sekunder i den valda vyn; källans tid (t) är sekunder i filen. */
+TL.mode=(()=>{ try{ return localStorage.getItem("klippbordet:tlmode")||"res"; }catch(_){ return "res"; } })();
+const MAP={ref:null,total:-1,pieces:[],kept:0};
+function tlMap(){
+  if(MAP.ref!==S.removed||MAP.total!==S.totalFrames){
+    let off=0; MAP.pieces=keptRanges(0,S.totalFrames-1).map(r=>{ const p={inF:r.inF,outF:r.outF,off}; off+=r.outF-r.inF+1; return p; });
+    MAP.kept=off; MAP.ref=S.removed; MAP.total=S.totalFrames;
+  }
+  return MAP;
+}
+const resMode=()=>TL.mode==="res"&&S.removed.length>0&&S.totalFrames>0&&tlMap().kept>0;
+/* Källruta → ruta i vyn (antal kvarvarande rutor före f). */
+function srcToOut(f){
+  if(!resMode()) return f;
+  const P=tlMap().pieces; let lo=0, hi=P.length-1, k=-1;
+  while(lo<=hi){ const m=(lo+hi)>>1; if(P[m].inF<=f){ k=m; lo=m+1; } else hi=m-1; }
+  if(k<0) return 0; const p=P[k]; return f<=p.outF?p.off+(f-p.inF):p.off+(p.outF-p.inF+1);
+}
+/* Ruta i vyn → källruta. */
+function outToSrc(o){
+  if(!resMode()) return o;
+  const m_=tlMap(), P=m_.pieces;
+  if(o>=m_.kept){ const l=P[P.length-1]; return l.outF+1+(o-m_.kept); }
+  if(o<0) return P[0].inF+o;
+  let lo=0, hi=P.length-1; while(lo<hi){ const m=(lo+hi+1)>>1; if(P[m].off<=o) lo=m; else hi=m-1; }
+  return P[lo].inF+(o-P[lo].off);
+}
+const s2d=t=>{ if(!resMode()) return t; const f=t*S.fps+1e-6, fi=Math.floor(f), fr=Math.max(0,f-fi-1e-6); return (srcToOut(fi)+(removedAt(fi)?0:fr))/S.fps; };
+const d2s=d=>{ if(!resMode()) return d; const o=d*S.fps+1e-6, oi=Math.floor(o), fr=Math.max(0,o-oi-1e-6); return (outToSrc(oi)+fr)/S.fps; };
+const dispDur=()=>resMode()?tlMap().kept/S.fps:S.dur;
+const dx=d=>G+(d-TL.view.start)/TL.view.span*(TL.w-G);
+const xd=x=>TL.view.start+(x-G)/(TL.w-G)*TL.view.span;
+const tx=t=>dx(s2d(t));
+const xt=x=>d2s(xd(x));
+/* Källrutan närmast före x (för UT och klippslut). */
+const frameBefore=x=>outToSrc(Math.round(xd(x)*S.fps)-1);
+function tlSetMode(m){
+  if(m===TL.mode) return; const span=TL.view.span;
+  TL.mode=m; try{ localStorage.setItem("klippbordet:tlmode",m); }catch(_){}
+  $("mSrc").setAttribute("aria-pressed",m==="src"); $("mRes").setAttribute("aria-pressed",m==="res");
+  tlRemap(span);
+}
+/* Efter ändrad vy eller ändrade borttagningar: behåll zoomen och håll spelhuvudet i bild. */
+function tlRemap(span){
+  if(!S.dur) return; const sp=Math.min(span??TL.view.span,dispDur());
+  TL.view={start:-1,span:-1}; tlSetView(s2d(curF/S.fps)-sp/2,sp); tlDirty(); tlDrawOver();
+}
 function tlSetView(start,span){
   if(!S.dur) return;
-  const d=S.dur; span=Math.min(d,Math.max(Math.min(d,2),span));
+  const d=dispDur(); span=Math.min(d,Math.max(Math.min(d,2),span));
   start=Math.max(0,Math.min(d-span,start));
   if(start===TL.view.start&&span===TL.view.span) return;
   TL.view={start,span}; tlDirty(); tlDrawOver(); overviewWin();
 }
-function tlZoom(f,anchor){ const v=TL.view, a=anchor??curF/S.fps, span=v.span*f; tlSetView(a-(a-v.start)*(span/v.span),span); }
-function tlFitClip(){ if(S.inF==null||S.outF==null) return setStatus("Sätt IN och UT först.","warn"); const a=S.inF/S.fps, b=(S.outF+1)/S.fps, pad=Math.max(0.5,(b-a)*0.2); tlSetView(a-pad,b-a+2*pad); }
-function tlReveal(t){ const v=TL.view; if(t<v.start||t>v.start+v.span) tlSetView(t-v.span/2,v.span); }
+function tlZoom(f,anchor){ const v=TL.view, a=s2d(anchor??curF/S.fps), span=v.span*f; tlSetView(a-(a-v.start)*(span/v.span),span); }
+function tlFitClip(){ if(S.inF==null||S.outF==null) return setStatus("Sätt IN och UT först.","warn"); const a=s2d(S.inF/S.fps), b=s2d((S.outF+1)/S.fps), pad=Math.max(0.5,(b-a)*0.2); tlSetView(a-pad,b-a+2*pad); }
+function tlReveal(t){ t=s2d(t); const v=TL.view; if(t<v.start||t>v.start+v.span) tlSetView(t-v.span/2,v.span); }
 function tlDirty(){ if(TL.dirty) return; TL.dirty=true; requestAnimationFrame(()=>{ TL.dirty=false; tlDrawBase(); }); }
 function overviewWin(){
-  const w=$("tlw"); if(!S.dur||TL.view.span>=S.dur){ w.hidden=true; return; }
-  w.hidden=false; w.style.left=(100*TL.view.start/S.dur)+"%"; w.style.width=(100*TL.view.span/S.dur)+"%";
+  const w=$("tlw"); if(!S.dur||TL.view.span>=dispDur()){ w.hidden=true; return; }
+  const a=d2s(TL.view.start), b=d2s(TL.view.start+TL.view.span);
+  w.hidden=false; w.style.left=(100*a/S.dur)+"%"; w.style.width=(100*Math.max(0,b-a)/S.dur)+"%";
 }
 function nearestThumb(key){
   const k=TL.keys; if(!k.length) return null; let lo=0, hi=k.length-1;
@@ -3638,18 +3691,20 @@ function tlDrawBase(){
   ctx.fillStyle=C.panel; ctx.fillRect(G,0,W-G,RULER);
   const st=tickStep(); ctx.font="10px "+FONT_TC; ctx.textBaseline="middle";
   for(let k=Math.floor(v.start/st);k*st<=t1;k++){
-    const t=k*st, x=Math.round(tx(t))+0.5; if(x<G) continue;
-    ctx.fillStyle=C.line; ctx.fillRect(x,RULER-8,1,8); ctx.fillRect(Math.round(tx(t+st/2)),RULER-4,1,4);
-    ctx.fillStyle=C.muted; ctx.fillText(srcTc(Math.round(t*S.fps)),x+4,9);
+    const t=k*st, x=Math.round(dx(t))+0.5; if(x<G) continue;
+    ctx.fillStyle=C.line; ctx.fillRect(x,RULER-8,1,8); ctx.fillRect(Math.round(dx(t+st/2)),RULER-4,1,4);
+    ctx.fillStyle=C.muted; ctx.fillText(srcTc(Math.round(d2s(t)*S.fps)),x+4,9);
   }
+  // klippspåret
+  ctx.fillStyle=C.panel; ctx.fillRect(G,RULER,W-G,KH);
   // V1: miniatyrer
-  const y=RULER+1, th=VH-2, tw=Math.round(th*16/9), tileS=tw/((W-G)/v.span);
+  const y=RULER+KH+1, th=VH-2, tw=Math.round(th*16/9), tileS=tw/((W-G)/v.span), D=dispDur();
   const step=[1,2,5,10,25,50].map(n=>n/S.fps).concat([5,10,15,30,60,120,300,600]).find(s=>s>=tileS)||600;
   const want=[];
   ctx.save(); ctx.beginPath(); ctx.rect(G,y,W-G,th); ctx.clip();
-  for(let k=Math.floor(v.start/step);k*step<=t1&&k*step<S.dur;k++){
-    const t=k*step, x=tx(t), w=Math.max(1,tx(t+step)-x), key=Math.round(t*1000);
-    let img=TL.thumbs.get(key); if(!img){ if(TL.sink) want.push(t); img=nearestThumb(key); }
+  for(let k=Math.floor(v.start/step);k*step<=t1&&k*step<D;k++){
+    const t=k*step, x=dx(t), w=Math.max(1,dx(t+step)-x), ts=d2s(t), key=Math.round(ts*1000);
+    let img=TL.thumbs.get(key); if(!img){ if(TL.sink) want.push(ts); img=nearestThumb(key); }
     if(img){ ctx.save(); ctx.beginPath(); ctx.rect(x,y,w,th); ctx.clip(); const iw=th*img.width/img.height;
       for(let xx=x;xx<x+w;xx+=iw) ctx.drawImage(img,xx,y,iw,th); ctx.restore(); }
     ctx.fillStyle=C.panel; ctx.fillRect(Math.round(x),y,1,th);
@@ -3658,12 +3713,12 @@ function tlDrawBase(){
   TL.want=want; thumbPump();
   // A1…: vågform, ett spår per kanal
   for(let c=0;c<nch;c++){
-    const y0=RULER+VH+c*AH, mid=y0+AH/2, half=AH/2-3;
+    const y0=RULER+KH+VH+c*AH, mid=y0+AH/2, half=AH/2-3, maxB=Math.ceil(TL.peakRate*TL.view.span/(W-G))+1;
     ctx.fillStyle=C.line; ctx.fillRect(G,y0,W-G,1);
     if(!TL.peaks||!TL.peaks[c]) continue;
     const P=TL.peaks[c], r=TL.peakRate; ctx.fillStyle=C.accent;
     for(let x=G;x<W;x++){
-      const b0=Math.max(0,Math.floor(xt(x)*r)), b1=Math.max(b0+1,Math.floor(xt(x+1)*r));
+      const b0=Math.max(0,Math.floor(xt(x)*r)), b1=Math.min(b0+maxB,Math.max(b0+1,Math.floor(xt(x+1)*r))); // högst en pixels bredd, även över en skarv
       if(b0>=TL.peakEnd||b0>=P.length) break;
       let m=0; for(let bb=b0;bb<b1&&bb<P.length;bb++) if(P[bb]>m) m=P[bb];
       const db=m>0?1+20*Math.log10(m)/48:0; // 0 dBFS = fullt spår, −48 dBFS = noll
@@ -3673,8 +3728,9 @@ function tlDrawBase(){
   // spårhuvuden
   ctx.fillStyle=C.panel; ctx.fillRect(0,0,G,H); ctx.fillStyle=C.line; ctx.fillRect(G-1,0,1,H); ctx.fillRect(0,RULER,W,1);
   ctx.fillStyle=C.muted; ctx.font="600 11px "+FONT_TC;
-  ctx.fillText("V1",10,RULER+VH/2);
-  for(let c=0;c<nch;c++) ctx.fillText("A"+(c+1),10,RULER+VH+c*AH+AH/2);
+  ctx.fillText("Klipp",6,RULER+KH/2); ctx.fillStyle=C.line; ctx.fillRect(0,RULER+KH,W,1); ctx.fillStyle=C.muted;
+  ctx.fillText("V1",10,RULER+KH+VH/2);
+  for(let c=0;c<nch;c++) ctx.fillText("A"+(c+1),10,RULER+KH+VH+c*AH+AH/2);
 }
 function tlDrawOver(){
   const ctx=cOver.getContext("2d"), C=TL.col, H=TL.h;
@@ -3683,13 +3739,33 @@ function tlDrawOver(){
   ctx.save(); ctx.beginPath(); ctx.rect(G,0,TL.w-G,H); ctx.clip();
   ctx.font="600 9px "+FONT_TC; ctx.textBaseline="middle";
   const flag=(x,txt,col,right)=>{ const w=ctx.measureText(txt).width+8, fx=right?x-w:x; ctx.fillStyle=col; ctx.fillRect(fx,RULER-14,w,13); ctx.fillStyle=C.bg; ctx.fillText(txt,fx+4,RULER-7.5); };
-  // Borttagna delar: mörkt och snett streckat, med etikett.
-  S.removed.forEach(rg=>{ const x0=Math.max(G,tx(rg.inF/S.fps)), x1=Math.min(TL.w,tx((rg.outF+1)/S.fps)); if(x1<G||x0>TL.w) return;
+  // Klippspåret: klippen i bin som block. Det valda ritas överst, med handtag i kanterna.
+  { const ly=RULER+3, lh=KH-6, sel=REC.clip&&S.clips.includes(REC.clip)?REC.clip:null;
+    const order=S.clips.filter(c=>c!==sel); if(sel) order.push(sel);
+    ctx.save(); ctx.beginPath(); ctx.rect(G,RULER,TL.w-G,KH); ctx.clip();
+    for(const c of order){
+      const on=c===sel, x0=tx(c.inF/S.fps), x1=tx((c.outF+1)/S.fps); if(x1<G||x0>TL.w) continue;
+      ctx.globalAlpha=on?.9:.4; ctx.fillStyle=C.accent;
+      for(const rg of effRanges(c)){ const a=tx(rg.inF/S.fps), b=tx((rg.outF+1)/S.fps); ctx.fillRect(a,ly,Math.max(1,b-a),lh); }
+      ctx.globalAlpha=1; ctx.strokeStyle=on?C.fg:(clipFresh(c)?C.in:C.warn); ctx.lineWidth=on?1.5:1;
+      ctx.strokeRect(Math.round(x0)+.5,ly+.5,Math.max(1,x1-x0-1),lh-1);
+      if(on){ ctx.fillStyle=C.fg; ctx.fillRect(x0,ly-1,3,lh+2); ctx.fillRect(x1-3,ly-1,3,lh+2); }
+      if(x1-x0>36){ const lx=Math.max(G,x0)+6; ctx.save(); ctx.beginPath(); ctx.rect(lx,ly,Math.max(0,x1-lx-6),lh); ctx.clip();
+        ctx.fillStyle=on?C["accent-ink"]:C.fg; ctx.fillText(c.name.replace(/\.mp4$/i,""),lx,ly+lh/2+.5); ctx.restore(); }
+    }
+    ctx.restore(); }
+  // Resultatvyn: en röd skarv där något tagits bort.
+  if(resMode()) S.removed.forEach(rg=>{ const xs=tx(rg.inF/S.fps); if(xs<G-30||xs>TL.w+30) return;
+    ctx.fillStyle=C.out; ctx.fillRect(Math.round(xs)-1,RULER,2,TL.h-RULER);
+    ctx.beginPath(); ctx.moveTo(xs-5,RULER+KH); ctx.lineTo(xs+5,RULER+KH); ctx.lineTo(xs,RULER+KH+6); ctx.fill();
+    flag(xs,"−"+((rg.outF-rg.inF+1)/S.fps).toFixed(2)+" s",C.out,false); });
+  // Källvyn: borttagna delar mörka och snett streckade, med etikett.
+  if(!resMode()) S.removed.forEach(rg=>{ const x0=Math.max(G,tx(rg.inF/S.fps)), x1=Math.min(TL.w,tx((rg.outF+1)/S.fps)); if(x1<G||x0>TL.w) return;
     ctx.globalAlpha=.6; ctx.fillStyle=C.bg; ctx.fillRect(x0,RULER,x1-x0,H-RULER); ctx.globalAlpha=1;
     ctx.save(); ctx.beginPath(); ctx.rect(x0,RULER,x1-x0,H-RULER); ctx.clip(); ctx.strokeStyle=C.out; ctx.lineWidth=1.5; ctx.globalAlpha=.55;
     for(let x=x0-(H-RULER);x<x1;x+=8){ ctx.beginPath(); ctx.moveTo(x,H); ctx.lineTo(x+(H-RULER),RULER); ctx.stroke(); } ctx.restore();
     ctx.fillStyle=C.out; ctx.fillRect(x0,RULER,x1-x0,2);
-    if(x1-x0>60){ ctx.fillStyle=C.out; ctx.fillText("BORTTAGET",x0+4,RULER+9); } });
+    if(x1-x0>60){ ctx.fillStyle=C.out; ctx.fillText("BORTTAGET",x0+4,RULER+KH+9); } });
   // Delningspunkter: streckad linje i början av varje ny del, med delens nummer.
   S.cuts.forEach((f,i)=>{ const xc=tx(f/S.fps); if(xc<G-40||xc>TL.w+40) return;
     ctx.fillStyle=C.warn; for(let y=RULER;y<H;y+=6) ctx.fillRect(Math.round(xc)-1,y,2,3);
@@ -3765,23 +3841,76 @@ async function tlSetup(){
 }
 let tlDrag=null;
 const tlX=e=>e.clientX-tlEl.getBoundingClientRect().left;
-const nearMark=x=>{ if(S.inF!=null&&Math.abs(tx(S.inF/S.fps)-x)<=6) return "in"; if(S.outF!=null&&Math.abs(tx((S.outF+1)/S.fps)-x)<=6) return "out";
-  const i=S.cuts.findIndex(f=>Math.abs(tx(f/S.fps)-x)<=6); return i>=0?{cut:i}:null; };
+const tlY=e=>e.clientY-tlEl.getBoundingClientRect().top;
+const inLane=y=>y>=RULER&&y<RULER+KH;
+/* Klippen i spåret, det valda först. */
+const laneOrder=()=>{ const sel=REC.clip&&S.clips.includes(REC.clip)?REC.clip:null; return sel?[sel,...S.clips.filter(c=>c!==sel).reverse()]:[...S.clips].reverse(); };
+/* Kanten på en borttagen del. I resultatvyn är båda kanterna samma skarv: vänster halva flyttar slutet på biten före, höger halva början på biten efter. */
+function remEdgeAt(x){
+  for(let i=0;i<S.removed.length;i++){ const rg=S.removed[i];
+    if(resMode()){ const xs=tx(rg.inF/S.fps); if(Math.abs(x-xs)<=7) return {rem:i,edge:x<=xs?"a":"b"}; }
+    else { if(Math.abs(x-tx(rg.inF/S.fps))<=6) return {rem:i,edge:"a"}; if(Math.abs(x-tx((rg.outF+1)/S.fps))<=6) return {rem:i,edge:"b"}; } }
+  return null;
+}
+function nearMark(x,y){
+  if(inLane(y)){
+    for(const c of laneOrder()){ if(Math.abs(x-tx(c.inF/S.fps))<=6) return {clip:c,edge:"in"}; if(Math.abs(x-tx((c.outF+1)/S.fps))<=6) return {clip:c,edge:"out"}; }
+    for(const c of laneOrder()){ if(x>=tx(c.inF/S.fps)&&x<=tx((c.outF+1)/S.fps)) return {pick:c}; }
+    return null;
+  }
+  if(S.inF!=null&&Math.abs(tx(S.inF/S.fps)-x)<=6) return "in"; if(S.outF!=null&&Math.abs(tx((S.outF+1)/S.fps)-x)<=6) return "out";
+  const re=remEdgeAt(x); if(re) return re;
+  const i=S.cuts.findIndex(f=>Math.abs(tx(f/S.fps)-x)<=6); return i>=0?{cut:i}:null;
+}
 function tlMove(x){
   x=Math.max(G,Math.min(TL.w-1,x)); const f=Math.round(xt(x)*S.fps);
   if(tlDrag==="in"){ S.inF=Math.max(0,Math.min(S.outF!=null?S.outF:S.totalFrames-1,f)); seekFrame(S.inF,false); }
-  else if(tlDrag==="out"){ S.outF=Math.max(S.inF??0,Math.min(S.totalFrames-1,f-1)); seekFrame(S.outF,false); }
+  else if(tlDrag==="out"){ S.outF=Math.max(S.inF??0,Math.min(S.totalFrames-1,frameBefore(x))); seekFrame(S.outF,false); }
+  else if(tlDrag&&tlDrag.rem!=null){
+    const d=tlDrag, i=d.rem, prev=S.removed[i-1], next=S.removed[i+1], delta=Math.round((x-d.x0)/d.ppf), rg={...d.orig};
+    if(d.edge==="a") rg.inF=Math.max(prev?prev.outF+1:0,Math.min(d.orig.outF+1,d.orig.inF+delta));
+    else rg.outF=Math.min(next?next.inF-1:S.totalFrames-1,Math.max(d.orig.inF-1,d.orig.outF+delta));
+    const a=S.removed.slice(); a[i]=rg; S.removed=a; tlDirty(); remChanged();
+    seekFrame(d.edge==="a"?Math.max(0,rg.inF-1):Math.min(S.totalFrames-1,rg.outF+1),false);
+  }
+  else if(tlDrag&&tlDrag.clip){
+    const c=tlDrag.clip;
+    if(tlDrag.edge==="in") trimClip(c,Math.max(0,Math.min(c.outF,f)),c.outF);
+    else trimClip(c,c.inF,Math.min(S.totalFrames-1,Math.max(c.inF,frameBefore(x))));
+    S.inF=c.inF; S.outF=c.outF; seekFrame(tlDrag.edge==="in"?c.inF:c.outF,false);
+  }
   else if(tlDrag&&tlDrag.cut!=null){ const i=tlDrag.cut, lo=(S.cuts[i-1]??0)+1, hi=(S.cuts[i+1]??S.totalFrames)-1;
     S.cuts[i]=Math.max(lo,Math.min(hi,f)); seekFrame(S.cuts[i],false); renderSegs(); }
   else seekFrame(Math.floor(xt(x)*S.fps),false);
 }
 tlEl.addEventListener("pointerdown",e=>{
-  if(!S.dur) return; const x=tlX(e); if(x<G) return;
-  tlEl.setPointerCapture(e.pointerId); tlDrag=nearMark(x)||"scrub";
-  if(!vid.paused) vid.pause(); tlMove(x);
+  if(!S.dur) return; const x=tlX(e), y=tlY(e); if(x<G) return;
+  if(!vid.paused) vid.pause();
+  const h=nearMark(x,y);
+  if(h&&h.pick){ loadClip(h.pick); return; }
+  if(inLane(y)&&!h) return;
+  tlEl.setPointerCapture(e.pointerId); tlDrag=h||"scrub";
+  if(h&&h.rem!=null){ S.undo.push(S.removed.map(r=>({...r}))); tlDrag={...h,x0:x,orig:{...S.removed[h.rem]},ppf:(TL.w-G)/(TL.view.span*S.fps)}; return; }
+  if(h&&h.clip){ if(REC.clip!==h.clip) loadClip(h.clip); tlDrag={...h,orig:JSON.stringify(clipRanges(h.clip))}; return; }
+  tlMove(x);
 });
-tlEl.addEventListener("pointermove",e=>{ const x=tlX(e); if(tlDrag) return tlMove(x); tlEl.style.cursor=x>=G&&nearMark(x)?"ew-resize":"pointer"; });
-const tlUp=()=>{ if(tlDrag&&tlDrag!=="scrub") saveStore(); tlDrag=null; };
+tlEl.addEventListener("pointermove",e=>{ const x=tlX(e); if(tlDrag) return tlMove(x);
+  const h=x>=G?nearMark(x,tlY(e)):null; tlEl.style.cursor=h&&h.pick?"pointer":h?"ew-resize":inLane(tlY(e))?"default":"pointer";
+  tlEl.title=h&&h.clip?"Dra för att korta eller förlänga klippet":h&&h.pick?h.pick.name:h&&h.rem!=null?(h.edge==="a"?"Dra: ändra slutet på biten före":"Dra: ändra början på biten efter"):""; });
+const tlUp=()=>{
+  const d=tlDrag; tlDrag=null; if(!d||d==="scrub") return;
+  if(d.rem!=null){
+    S.removed=mergeRanges(S.removed);
+    const changed=JSON.stringify(S.removed)!==JSON.stringify(S.undo[S.undo.length-1]);
+    if(!changed) S.undo.pop(); else setStatus(`Borttaget ändrat. Kvar: ${(rangesLen(keptRanges(0,S.totalFrames-1))/S.fps).toFixed(2)} s. Ångra med Ctrl/⌘+Z.`);
+    remChanged(); tlRemap();
+  } else if(d.clip){
+    const c=d.clip;
+    if(JSON.stringify(clipRanges(c))!==d.orig){ delete c.thumb; thumbFailed.delete(c.name); renderClips();
+      setStatus(`${c.name}: ${c.inTc} → ${c.outTc}, ${(recLen(c)/S.fps).toFixed(2)} s.`+(S.blobs.has(c.name)?" Klippet behöver exporteras igen.":"")); }
+  }
+  saveStore();
+};
 tlEl.addEventListener("pointerup",tlUp); tlEl.addEventListener("pointercancel",tlUp);
 tlEl.addEventListener("wheel",e=>{
   if(!S.dur) return;
@@ -3789,13 +3918,19 @@ tlEl.addEventListener("wheel",e=>{
   else if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)){ e.preventDefault(); const d=e.deltaX||e.deltaY; tlSetView(TL.view.start+d/(TL.w-G)*TL.view.span,TL.view.span); }
 },{passive:false});
 $("zIn").onclick=()=>tlZoom(0.5); $("zOut").onclick=()=>tlZoom(2);
-$("zFit").onclick=()=>tlSetView(0,S.dur); $("zClip").onclick=tlFitClip;
+$("zFit").onclick=()=>tlSetView(0,dispDur()); $("zClip").onclick=tlFitClip;
+$("mSrc").onclick=()=>tlSetMode("src"); $("mRes").onclick=()=>tlSetMode("res");
+$("mSrc").setAttribute("aria-pressed",TL.mode==="src"); $("mRes").setAttribute("aria-pressed",TL.mode==="res");
 
 /* ---------- valt klipp i bin ----------
    En skärm: att välja ett klipp lägger dess IN och UT i källan. */
 const REC={clip:null};
 const clipRanges=c=>c.ranges&&c.ranges.length?c.ranges:[{inF:c.inF,outF:c.outF}];
-const recLen=c=>clipRanges(c).reduce((n,r)=>n+r.outF-r.inF+1,0);
+/* Det som faktiskt kommer med när klippet exporteras: klippets bitar utan borttagna delar. */
+const effRanges=c=>clipRanges(c).flatMap(r=>keptRanges(r.inF,r.outF));
+const recLen=c=>effRanges(c).reduce((n,r)=>n+r.outF-r.inF+1,0);
+/* Exporterad fil som fortfarande stämmer med klippet (och med det som är borttaget). */
+const clipFresh=c=>S.blobs.has(c.name)&&(c.expSig??JSON.stringify(clipRanges(c)))===JSON.stringify(effRanges(c));
 function recShow(clip){ REC.clip=clip; renderClips(); }
 function clearRec(){ REC.clip=null; }
 function loadClip(c){ REC.clip=c; S.inF=c.inF; S.outF=c.outF; $("freeze").value=c.freeze||0; $("outName").value=c.name; checkName(); seekFrame(c.inF); saveStore(); renderClips(); }
@@ -3811,7 +3946,7 @@ function updateUi(){
   const hasR=S.inF!=null&&S.outF!=null;
   $("tlr").hidden=!hasR;
   if(hasR){ $("tlr").style.left=pct(S.inF); $("tlr").style.width=`calc(${pct(S.outF+1-S.inF)} )`; }
-  if(!vid.paused){ const t=curF/S.fps, v=TL.view; if(t<v.start||t>v.start+v.span*0.95) tlSetView(t-v.span*0.05,v.span); }
+  if(!vid.paused){ const t=s2d(curF/S.fps), v=TL.view; if(t<v.start||t>v.start+v.span*0.95) tlSetView(t-v.span*0.05,v.span); }
   tlDrawOver();
   if(document.activeElement!==$("inTc")) $("inTc").value=S.inF!=null?srcTc(S.inF):"";
   if(document.activeElement!==$("outTc")) $("outTc").value=S.outF!=null?srcTc(S.outF):"";
@@ -3983,19 +4118,19 @@ function removeMarked(){
   S.undo.push(S.removed.map(r=>({...r}))); if(S.undo.length>50) S.undo.shift();
   S.removed=mergeRanges([...S.removed,{inF:a,outF:b}]);
   S.inF=S.outF=null; clearRec();
-  saveStore(); renderRemoved(); renderSegs(); renderClips();
+  saveStore(); remChanged(); tlRemap();
   seekFrame(Math.min(S.totalFrames-1,b+1));
   setStatus(`Tog bort ${srcTc(a)}–${srcTc(b)} (${((b-a+1)/S.fps).toFixed(2)} s). Ångra med Ctrl/⌘+Z.`);
 }
 function undoRemove(){
   if(!S.undo.length) return setStatus("Det finns inget att ångra.","note");
-  S.removed=S.undo.pop(); saveStore(); renderRemoved(); renderSegs(); updateUi();
+  S.removed=S.undo.pop(); saveStore(); remChanged(); tlRemap();
   setStatus("Ångrade senaste borttagningen.");
 }
 function restoreRemoved(i){
   const r=S.removed[i]; if(!r) return;
-  S.undo.push(S.removed.map(x=>({...x}))); S.removed.splice(i,1);
-  saveStore(); renderRemoved(); renderSegs(); updateUi();
+  S.undo.push(S.removed.map(x=>({...x}))); S.removed=S.removed.filter((_,j)=>j!==i);
+  saveStore(); remChanged(); tlRemap();
   setStatus(`${srcTc(r.inF)}–${srcTc(r.outF)} är tillbaka.`);
 }
 function renderRemoved(){
@@ -4018,18 +4153,33 @@ function renderRemoved(){
 }
 function exportAll(){
   if(EXP.busy||!S.dur) return;
-  const rs=keptRanges(0,S.totalFrames-1); if(!rs.length) return setStatus("Allt är borttaget.","warn");
+  if(!keptRanges(0,S.totalFrames-1).length) return setStatus("Allt är borttaget.","warn");
+  const rs=[{inF:0,outF:S.totalFrames-1}]; // hela filen; borttaget räknas av vid exporten
   const stem=(S.file?S.file.name.replace(/\.[^.]+$/,""):"video").replace(/[\\/:*?"<>|]+/g,"").trim()||"video";
   const name=freeName(stem+"_redigerad",new Set());
   const c=upsertClip(mkClip(name,rs,0));
   recShow(c); saveStore(); runExport([c]);
 }
 
+/* Ändrar klippets början och slut till a och b. Bitar utanför tas bort; ny längd läggs till i kanterna. */
+function trimClip(c,a,b){
+  if(b<a) return false;
+  const old=clipRanges(c), oIn=c.inF, oOut=c.outF;
+  let parts=old.map(r=>({inF:Math.max(r.inF,a),outF:Math.min(r.outF,b)})).filter(r=>r.outF>=r.inF);
+  if(a<oIn) parts.push({inF:a,outF:oIn-1});
+  if(b>oOut) parts.push({inF:oOut+1,outF:b});
+  const rs=mergeRanges(parts); if(!rs.length) return false;
+  c.inF=rs[0].inF; c.outF=rs[rs.length-1].outF; if(rs.length>1) c.ranges=rs; else delete c.ranges;
+  c.inTc=srcTc(c.inF); c.outTc=srcTc(c.outF); return true;
+}
+function remChanged(){ renderRemoved(); renderSegs(); renderClips(); updateUi(); }
+
 /* Kodar ett klipp {inF, outF, ranges?, freeze} till mp4. ranges: de bitar av källan som ska med, i ordning (borttagna delar hoppas över). onProg(andel 0–1, text). Returnerar {blob, warn}. */
 const EXP={busy:false,abort:false};
 class Aborted extends Error{}
 async function encodeClip(clip,onProg){
-  const fps=S.fps, ranges=clipRanges(clip), nFrames=recLen(clip);
+  const fps=S.fps, ranges=effRanges(clip), nFrames=recLen(clip);
+  if(!ranges.length) throw new Error("Hela klippet är borttaget.");
   const freezeS=Math.max(0,+clip.freeze||0); const freezeN=Math.round(freezeS*fps);
   const chk=()=>{ if(EXP.abort) throw new Aborted("Avbruten"); };
   let input;
@@ -4146,10 +4296,11 @@ async function runExport(list){
   try{
     for(let i=0;i<list.length;i++){
       const c=list[i], head=list.length>1?`${i+1} av ${list.length} · ${c.name} · `:`${c.name} · `;
+      const sig=JSON.stringify(effRanges(c));
       const r=await encodeClip(c,(frac,txt)=>{ $("progBar").style.width=(100*(i+frac)/list.length)+"%"; setStatus(head+txt); });
       // Klippet kan ha tagits bort eller delats medan det kodades.
       if(!S.clips.includes(c)) continue;
-      S.blobs.set(c.name,r.blob); blobPut(c.name,r.blob); done.push(c.name);
+      c.expSig=sig; S.blobs.set(c.name,r.blob); blobPut(c.name,r.blob); done.push(c.name);
       r.warn.forEach(w=>warns.push(list.length>1?`${c.name}: ${w}`:w));
       renderClips();
     }
@@ -4170,14 +4321,16 @@ async function runExport(list){
 function upsertClip(c){
   c.inTc=srcTc(c.inF); c.outTc=srcTc(c.outF);
   const old=S.clips.findIndex(x=>x.name===c.name);
-  if(old>=0){ S.clips[old]=c; S.blobs.delete(c.name); blobDel(c.name); } else S.clips.push(c);
+  if(old>=0){ if(REC.clip===S.clips[old]) REC.clip=c; S.clips[old]=c; S.blobs.delete(c.name); blobDel(c.name); } else S.clips.push(c);
   return c;
 }
 function clipFromMarks(){
   if(S.inF==null||S.outF==null||S.outF<S.inF) return null;
-  const rs=keptRanges(S.inF,S.outF);
-  if(!rs.length){ setStatus("Allt mellan IN och UT är borttaget.","warn"); return null; }
-  return upsertClip(mkClip(cleanName($("outName").value),rs,Math.max(0,parseFloat($("freeze").value)||0)));
+  if(!keptRanges(S.inF,S.outF).length){ setStatus("Allt mellan IN och UT är borttaget.","warn"); return null; }
+  const name=cleanName($("outName").value), old=S.clips.find(c=>c.name===name);
+  // Samma namn: behåll klippets bitar om IN och UT är oförändrade, annars ett nytt klipp från IN till UT.
+  const rs=old&&old.inF===S.inF&&old.outF===S.outF?clipRanges(old):[{inF:S.inF,outF:S.outF}];
+  return upsertClip(mkClip(name,rs,Math.max(0,parseFloat($("freeze").value)||0)));
 }
 function exportClip(){
   if(EXP.busy) return;
@@ -4267,15 +4420,14 @@ function renderSegs(){
 function segsToClips(){
   const out=[], extra=[];
   for(const g of selSegs()){
-    const rs=keptRanges(g.inF,g.outF); if(!rs.length) continue; // helt borttagen del
-    const sig=JSON.stringify(rs);
-    let c=S.clips.find(x=>JSON.stringify(clipRanges(x))===sig&&!(x.freeze>0));
-    if(!c){ const nm=autoName(extra); extra.push(nm); c=upsertClip(mkClip(nm,rs,0)); }
+    if(!keptRanges(g.inF,g.outF).length) continue; // helt borttagen del
+    let c=S.clips.find(x=>!x.ranges&&x.inF===g.inF&&x.outF===g.outF&&!(x.freeze>0));
+    if(!c){ const nm=autoName(extra); extra.push(nm); c=upsertClip(mkClip(nm,[{inF:g.inF,outF:g.outF}],0)); }
     out.push(c);
   }
   saveStore(); suggestName(); renderClips(); return out;
 }
-function segsExport(){ if(EXP.busy) return; const list=segsToClips().filter(c=>!S.blobs.has(c.name)); if(!list.length) return setStatus("De markerade delarna är redan exporterade och ligger i bin."); runExport(list); }
+function segsExport(){ if(EXP.busy) return; const list=segsToClips().filter(c=>!clipFresh(c)); if(!list.length) return setStatus("De markerade delarna är redan exporterade och ligger i bin."); runExport(list); }
 function segsBin(){ const list=segsToClips(); setStatus(`${list.length} ${list.length===1?"del ligger":"delar ligger"} i bin.`); }
 
 async function blobRestore(){
@@ -4322,23 +4474,23 @@ function ensureClipThumb(c){
 function renderClips(){
   const box=$("clips"); box.innerHTML="";
   $("clipsEmpty").hidden=S.clips.length>0;
-  const missing=S.clips.filter(c=>!S.blobs.has(c.name)), ready=S.clips.filter(c=>S.blobs.has(c.name));
+  const missing=S.clips.filter(c=>!clipFresh(c)), ready=S.clips.filter(c=>clipFresh(c));
   $("binTools").hidden=!S.clips.length;
   $("bExportMissing").disabled=!missing.length||EXP.busy||!!S.noExport;
   $("bExportMissing").textContent=missing.length?`Exportera alla som saknas (${missing.length})`:"Alla klipp är exporterade";
   $("bZip").disabled=!ready.length;
   $("bZip").textContent=`Ladda ner alla (.zip${ready.length?`, ${ready.length} klipp`:""})`;
   S.clips.forEach((c,i)=>{
-    const ok=S.blobs.has(c.name);
+    const ok=clipFresh(c), stale=!ok&&S.blobs.has(c.name), empty=!recLen(c);
     const d=document.createElement("div"); d.className="card"+(REC.clip&&REC.clip.name===c.name?" sel":""); d.tabIndex=0;
     d.title="Lägg IN och UT i källan";
     d.innerHTML=`<img class="th" alt=""><div class="meta"><b></b><span data-k="tc"></span><span data-k="len"></span><span data-k="st"></span></div>
-      <div class="acts">${ok?'<button data-a="dl">Ladda ner</button>':`<button data-a="ex"${EXP.busy||S.noExport?" disabled":""}>Exportera</button>`}<button data-a="del" aria-label="Ta bort ur bin">✕</button></div>`;
+      <div class="acts">${ok?'<button data-a="dl">Ladda ner</button>':`<button data-a="ex"${EXP.busy||S.noExport||empty?" disabled":""}>Exportera</button>`}${stale?'<button data-a="dl" title="Den tidigare exporterade filen, som inte längre stämmer">Gammal fil</button>':""}<button data-a="del" aria-label="Ta bort ur bin">✕</button></div>`;
     const img=d.querySelector("img"); if(c.thumb) img.src=c.thumb; else { img.removeAttribute("src"); ensureClipThumb(c); }
     d.querySelector("b").textContent=c.name; d.querySelector("b").title=c.name;
     d.querySelector('[data-k="tc"]').textContent=`${c.inTc} → ${c.outTc}`;
     d.querySelector('[data-k="len"]').textContent=`${(recLen(c)/S.fps).toFixed(2)} s${c.freeze?` + frys ${c.freeze} s`:""}`;
-    const st=d.querySelector('[data-k="st"]'); st.textContent=ok?"Exporterad":"Inte exporterad"; st.className=ok?"st ok":"st miss";
+    const st=d.querySelector('[data-k="st"]'); st.textContent=ok?"Exporterad":empty?"Helt borttaget":stale?"Behöver exporteras igen":"Inte exporterad"; st.className=ok?"st ok":"st miss";
     d.onclick=e=>{ if(!e.target.closest("button")) loadClip(c); };
     d.onkeydown=e=>{ if((e.key==="Enter"||e.key===" ")&&e.target===d){ e.preventDefault(); loadClip(c); } };
     const dl=d.querySelector('[data-a="dl"]'); if(dl) dl.onclick=()=>download(c.name);
@@ -4357,13 +4509,13 @@ function zipName(){
   return "klipp_"+base;
 }
 async function downloadZip(){
-  const have=S.clips.filter(c=>S.blobs.has(c.name)); if(!have.length) return;
+  const have=S.clips.filter(c=>clipFresh(c)); if(!have.length) return;
   const folder=zipName();
   const entries=[{name:folder+"/"}]; have.forEach(c=>entries.push({name:`${folder}/${c.name}`,data:S.blobs.get(c.name)}));
   $("bZip").disabled=true; setStatus("Packar…");
   try{ const z=await makeZip(entries); await saveBlob(z,folder+".zip");
     const miss=S.clips.length-have.length;
-    setStatus(`${folder}.zip: ${have.length} klipp.`+(miss?` ${miss} klipp i bin är inte exporterade och kom inte med.`:""),miss?"warn":"note"); }
+    setStatus(`${folder}.zip: ${have.length} klipp.`+(miss?` ${miss} klipp i bin är inte exporterade, eller behöver exporteras igen, och kom inte med.`:""),miss?"warn":"note"); }
   catch(e){ console.error(e); setStatus("Zip-filen kunde inte skapas: "+((e&&e.message)||e),"err"); }
   finally{ renderClips(); }
 }
@@ -4381,7 +4533,7 @@ $("bSetIn").onclick=setIn; $("bSetOut").onclick=setOut; $("bPlayClip").onclick=p
 $("bCut").onclick=addCut; $("bSplitClip").onclick=splitClip; $("bDel").onclick=removeMarked;
 $("bUndo").onclick=undoRemove; $("bExportAll").onclick=exportAll;
 $("bStill").onclick=saveStill; $("bExport").onclick=exportClip; $("bAddBin").onclick=addToBin; $("bStop").onclick=stopExport;
-$("bExportMissing").onclick=()=>runExport(S.clips.filter(c=>!S.blobs.has(c.name)));
+$("bExportMissing").onclick=()=>runExport(S.clips.filter(c=>!clipFresh(c)&&recLen(c)));
 $("bZip").onclick=downloadZip;
 $("bSegExport").onclick=segsExport; $("bSegBin").onclick=segsBin; $("bSegClear").onclick=clearCuts;
 $("bSegAll").onclick=()=>{ const all=segments(); const allOn=all.every(g=>!S.segOff.has(g.inF)); S.segOff=allOn?new Set(all.map(g=>g.inF)):new Set(); saveStore(); renderSegs(); };
